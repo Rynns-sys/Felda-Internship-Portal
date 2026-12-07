@@ -1,0 +1,1486 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ff6900">
+  <title>FELDA Internship Programme</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --ink: #202b35;
+      --muted: #778087;
+      --paper: #fbf8f2;
+      --sand: #f0e9dd;
+      --line: #e7ddd0;
+      --orange: #ff6900;
+      --orange-dark: #cf4f00;
+      --navy: #17253b;
+      --green: #27785b;
+      --red: #b44937;
+      --shadow: 0 20px 60px rgba(58, 45, 28, .09);
+      --font-body: "Segoe UI", "Aptos", Arial, sans-serif;
+      --font-display: "Segoe UI", "Aptos Display", Arial, sans-serif;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background: var(--paper);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--paper); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .serif, h1, h2, h3 { font-family: var(--font-display); letter-spacing: -.045em; }
+    .eyebrow { color: var(--orange); font-size: .73rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    .site-header { position: absolute; z-index: 4; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 26px clamp(22px, 6vw, 88px); color: white; }
+    .brand { display: inline-flex; gap: 12px; align-items: center; text-decoration: none; }
+    .brand img { width: 48px; height: 48px; object-fit: contain; }
+    .brand-copy { display: grid; gap: 2px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; }
+    .brand-copy small { color: #ffc18c; font-family: var(--font-body); font-size: .63rem; font-weight: 700; letter-spacing: .2em; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 9px; border: 1px solid transparent; border-radius: 999px; padding: 0 21px; font-weight: 700; text-decoration: none; transition: transform .18s, background .18s, border-color .18s, box-shadow .18s; }
+    .button:not(:disabled):hover { transform: translateY(-1px); }
+    .button-primary { background: var(--orange); color: white; }
+    .button-primary:not(:disabled):hover { background: var(--orange-dark); box-shadow: 0 6px 18px rgba(8,18,32,.22); }
+    .hero .button-primary:not(:disabled):hover { outline: 1px solid rgba(255,190,143,.78); outline-offset: 2px; box-shadow: 0 6px 18px rgba(8,18,32,.28); }
+    .app-shell .button-primary:not(:disabled):hover, .admin-shell .button-primary:not(:disabled):hover { box-shadow: 0 6px 18px rgba(207,79,0,.24); }
+    .button-ghost { border-color: rgba(255,255,255,.52); background: rgba(255,255,255,.11); color: white; backdrop-filter: blur(8px); }
+    .button-ghost:not(:disabled):hover { border-color: rgba(255,255,255,.78); background: rgba(255,255,255,.18); box-shadow: 0 5px 18px rgba(255,255,255,.18); }
+    .button-light { border-color: var(--line); background: white; color: var(--ink); transition: transform .18s, background .18s, border-color .18s, box-shadow .18s; }
+    .button-light:not(:disabled):hover { border-color: #dfb28f; background: #fffaf5; box-shadow: 0 5px 18px rgba(207,79,0,.16); }
+    .button-small { min-height: 38px; padding: 0 14px; font-size: .86rem; }
+    .language-button { display: inline-flex; min-height: 42px; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,.38); border-radius: 999px; padding: 0 14px 0 11px; background: rgba(255,255,255,.13); color: white; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 24px rgba(8,18,32,.12); font-size: .84rem; font-weight: 800; text-decoration: none; backdrop-filter: blur(12px); transition: transform .18s, background .18s, border-color .18s, box-shadow .18s; }
+    .language-button svg { width: 17px; height: 17px; flex: 0 0 auto; opacity: .92; }
+    .language-button:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.78); background: rgba(255,255,255,.21); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 6px 20px rgba(255,147,77,.26); }
+    .language-button:focus-visible { outline: 3px solid rgba(255,173,112,.38); outline-offset: 3px; }
+    .app-top .language-button, .admin-header .language-button { border-color: #e1d7c9; background: #fff; color: var(--ink); box-shadow: 0 5px 16px rgba(49,40,32,.07); }
+    .app-top .language-button:hover, .admin-header .language-button:hover { border-color: #e4ad85; background: #fffaf5; box-shadow: 0 6px 18px rgba(207,79,0,.17); }
+    .button:focus-visible, button:focus-visible, .language-button:focus-visible { outline: 3px solid rgba(255,105,0,.42); outline-offset: 3px; }
+    button:not(:disabled) { transition: transform .16s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease, color .18s ease; }
+    button:not(:disabled):hover { transform: translateY(-1px); }
+    .builder-page-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+    .builder-toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
+    .builder-page-tab { border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; background: white; color: #665c52; font-size: .84rem; font-weight: 700; }
+    .builder-page-tab.active { border-color: var(--orange); background: #fff3e9; color: var(--orange-dark); }
+    .builder-page-tab:hover { border-color: #e9a477; box-shadow: 0 4px 14px rgba(207,79,0,.14); }
+    .builder-page-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: 10px; align-items: end; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #fdfbf8; }
+    .builder-page-settings label { display: grid; gap: 6px; color: #665c52; font-size: .76rem; font-weight: 700; }
+    .builder-page-settings input { width: 100%; min-height: 38px; border: 1px solid #e8dfd5; border-radius: 7px; padding: 7px 9px; }
+    .delete-button { border-color: #efc9c0; color: #a63f30; }
+    .builder-empty { border: 1px dashed #dccfbe; border-radius: 12px; padding: 24px; color: var(--muted); text-align: center; }
+    .export-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 16px; }
+    .export-panel { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; background: #fff; }
+    .export-panel-copy { min-width: 0; }
+    .export-panel h2 { margin: 0 0 6px; font-size: 1.12rem; }
+    .export-panel p { max-width: 66ch; margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.55; }
+    .export-sheet-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .export-sheet-list li { border: 1px solid #eee5da; border-radius: 999px; padding: 5px 10px; background: #fbf8f2; color: #61584e; font-size: .72rem; font-weight: 700; }
+    .export-panel .button { flex: 0 0 auto; }
+    @media (max-width: 760px) {
+      .export-panel { align-items: stretch; flex-direction: column; gap: 16px; padding: 18px; }
+      .export-panel .button { align-self: flex-start; }
+    }
+    @media (max-width: 520px) {
+      .export-panel .button { width: 100%; }
+    }
+    .hero { position: relative; display: flex; min-height: 665px; align-items: center; overflow: hidden; background: #18263a url("assets/felda-kuala-lumpur-background.png") center center / cover no-repeat; color: white; }
+    .skyline { display: none; }
+    .hero::after { display: none; }
+    .hero-shade { position: absolute; z-index: 2; inset: 0; background: linear-gradient(90deg, rgba(13,25,42,.94) 0%, rgba(19,31,46,.78) 43%, rgba(28,38,47,.17) 100%), linear-gradient(0deg, rgba(13,22,32,.45), transparent 50%); }
+    .hero-content { position: relative; z-index: 3; width: min(840px, 88%); margin: 95px 0 0 clamp(28px, 10.7vw, 156px); }
+    .hero-pill { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 10px 16px; background: rgba(255,255,255,.09); font-size: .86rem; font-weight: 600; backdrop-filter: blur(10px); }
+    .hero-pill i { width: 8px; height: 8px; border-radius: 50%; background: #ff9a51; box-shadow: 0 0 14px #ff9a51; }
+    .hero h1 { max-width: 820px; margin: 16px 0 18px; font-size: clamp(3.2rem, 7.5vw, 6.7rem); line-height: .98; }
+    .hero h1 span { color: #ff9a51; }
+    .hero-copy { max-width: 600px; color: rgba(255,255,255,.76); font-size: clamp(1rem, 1.8vw, 1.23rem); line-height: 1.7; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .hero-caption { position: absolute; right: 6vw; bottom: 30px; color: rgba(255,255,255,.76); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+    .section { padding: 78px max(24px, calc((100% - 1190px) / 2)); }
+    .intro-row { display: grid; grid-template-columns: 1.15fr 1.8fr; gap: 65px; align-items: start; padding-top: 68px; padding-bottom: 70px; }
+    .intro-row h2 { max-width: 490px; margin: 13px 0 0; font-size: clamp(1.7rem, 3.2vw, 2.65rem); line-height: 1.17; }
+    .intro-points { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+    .intro-point { border-left: 1px solid var(--orange); padding: 0 0 0 22px; }
+    .intro-point strong { display: block; margin: 9px 0; font-size: 1rem; }
+    .intro-point p, .steps-head p { margin: 0; color: var(--muted); line-height: 1.7; font-size: .93rem; }
+    .steps-section { background: linear-gradient(180deg, #f3ece1, #efe5d7); }
+    .steps-head { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 30px; }
+    .steps-head h2 { margin: 11px 0 0; font-size: clamp(1.7rem, 3vw, 2.45rem); }
+    .steps-head p { max-width: 350px; }
+    .step-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .step-card { display: flex; gap: 17px; min-height: 126px; align-items: flex-start; border: 1px solid #e3d6c6; border-radius: 17px; padding: 24px; background: rgba(255,255,255,.54); }
+    .step-number { color: var(--orange); font-family: var(--font-display); font-size: 1.55rem; font-weight: 800; }
+    .step-card strong { display: block; margin: 3px 0 8px; }
+    .step-card p { margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.6; }
+    .cta-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 32px; border-radius: 17px; padding: 24px 30px; background: #312820; color: white; }
+    .cta-bar strong { display: block; margin-bottom: 5px; font-size: 1.12rem; }
+    .cta-bar span { color: rgba(255,255,255,.7); font-size: .9rem; }
+    .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px clamp(22px, 6vw, 88px); color: #84796e; font-size: .82rem; }
+    .site-footer .brand { color: var(--ink); }
+    .site-footer .brand img { width: 36px; height: 36px; }
+    .site-footer .brand-copy { font-size: .9rem; }
+    .site-footer .brand-copy small { color: var(--muted); font-size: .55rem; }
+
+    .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+    .app-top { display: flex; align-items: center; justify-content: space-between; padding: 19px clamp(20px, 5vw, 72px); border-bottom: 1px solid var(--line); background: rgba(255,255,255,.62); }
+    .app-top .brand { color: var(--ink); }
+    .app-top .brand-copy small { color: var(--muted); }
+    .app-title { display: flex; max-width: 1130px; width: calc(100% - 40px); align-items: end; justify-content: space-between; gap: 20px; margin: 42px auto 22px; }
+    .app-title h1 { margin: 8px 0 0; font-size: clamp(2rem, 4vw, 3.2rem); }
+    .app-title p { margin: 0 0 8px; color: var(--muted); font-size: .9rem; }
+    .application-layout { display: grid; width: min(1130px, calc(100% - 40px)); grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: stretch; margin: 0 auto 60px; }
+    .step-nav { border: 1px solid var(--line); border-radius: 19px; padding: 23px 18px; background: #f3ece2; }
+    .step-nav-label { margin: 0 0 16px 10px; color: #928477; font-size: .69rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .step-nav-item { display: flex; width: 100%; align-items: center; gap: 11px; margin-bottom: 7px; border: 0; border-radius: 13px; padding: 12px 10px; background: transparent; color: #766d64; text-align: left; }
+    .step-nav-item.active { background: #fffdfa; color: var(--orange-dark); box-shadow: 0 4px 14px rgba(48,38,27,.07); }
+    .step-nav-item:hover { background: #fffdfa; box-shadow: 0 4px 14px rgba(207,79,0,.12); }
+    .step-nav-item.done .step-nav-num { background: var(--green); color: white; }
+    .step-nav-num { display: grid; width: 29px; height: 29px; flex: 0 0 29px; place-items: center; border-radius: 50%; background: #e8ddce; color: #786e62; font-size: .74rem; font-weight: 700; }
+    .step-nav-name { font-size: .88rem; font-weight: 600; line-height: 1.35; }
+    .privacy-note { margin: 24px 3px 0; border-top: 1px solid #e2d6c6; padding: 19px 8px 0; color: #807568; font-size: .8rem; line-height: 1.6; }
+    .privacy-note b { display: block; margin-bottom: 6px; color: var(--orange); }
+    .form-card { min-width: 0; border: 1px solid var(--line); border-radius: 19px; padding: clamp(22px, 4vw, 38px); background: #fffdfa; box-shadow: var(--shadow); }
+    .form-step-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; }
+    .form-step-heading h2 { margin: 8px 0 0; font-size: 1.5rem; }
+    .form-step-heading .progress-label { color: var(--muted); font-size: .8rem; }
+    .progress-track { height: 4px; margin: 24px 0 28px; border-radius: 9px; background: #eee5da; }
+    .progress-track span { display: block; height: 100%; border-radius: inherit; background: var(--orange); transition: width .25s; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 21px 18px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field label, .field-label { display: block; margin-bottom: 8px; color: #433c35; font-size: .87rem; font-weight: 700; }
+    .required-mark { color: var(--orange); }
+    .field input:not([type=radio]):not([type=checkbox]), .field select, .field textarea, .search-input { width: 100%; min-height: 48px; border: 1px solid #e5dbce; border-radius: 10px; padding: 12px 13px; outline: 0; background: #fff; color: var(--ink); }
+    .field textarea { min-height: 110px; resize: vertical; line-height: 1.55; }
+    .field input:focus, .field select:focus, .field textarea:focus, .search-input:focus { border-color: #e98a56; box-shadow: 0 0 0 3px rgba(230,93,23,.1); }
+    .field input[type=file] { min-height: 48px; padding: 9px; font-size: .83rem; }
+    .help-text { margin: 6px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.5; }
+    .choice-list { display: flex; flex-wrap: wrap; gap: 9px; }
+    .choice { display: inline-flex; align-items: center; gap: 8px; min-height: 41px; border: 1px solid #e7ddd0; border-radius: 9px; padding: 8px 12px; background: white; color: #4a433b; font-size: .86rem; }
+    .choice:has(input:checked) { border-color: #ed9b6b; background: #fff5ed; color: #ac4617; }
+    .choice input { accent-color: var(--orange); }
+    .rating-options { display: flex; gap: 9px; }
+    .rating-options .choice { min-width: 44px; justify-content: center; }
+    .institution-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .form-message { display: none; margin-top: 18px; border: 1px solid #f1c4b5; border-radius: 10px; padding: 12px 14px; background: #fff6f1; color: #9c3d27; font-size: .88rem; line-height: 1.5; }
+    .form-message.visible { display: block; }
+    .form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 30px; border-top: 1px solid #eee5da; padding-top: 22px; }
+    .form-actions-right { display: flex; gap: 9px; }
+    .success-card { width: min(700px, calc(100% - 40px)); margin: 70px auto; border: 1px solid var(--line); border-radius: 20px; padding: 40px; background: white; box-shadow: var(--shadow); text-align: center; }
+    .success-icon { display: grid; width: 58px; height: 58px; margin: 0 auto 18px; place-items: center; border-radius: 50%; background: #eaf5ee; color: var(--green); font-size: 1.7rem; }
+    .success-card h1 { margin: 0 0 10px; }
+    .success-card p { color: var(--muted); line-height: 1.7; }
+
+    .admin-shell { min-height: 100vh; background: #f6f2eb; }
+    .admin-header { display: flex; align-items: center; justify-content: space-between; padding: 17px clamp(18px, 5vw, 66px); border-bottom: 1px solid var(--line); background: white; }
+    .admin-header .brand { color: var(--ink); }
+    .admin-header .brand-copy small { color: var(--muted); }
+    .admin-main { width: min(1220px, calc(100% - 36px)); margin: 34px auto 60px; }
+    .admin-welcome { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+    .admin-welcome h1 { margin: 8px 0 0; font-size: clamp(2rem, 4vw, 3rem); }
+    .admin-welcome p { margin: 8px 0 0; color: var(--muted); }
+    .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; border-bottom: 1px solid var(--line); }
+    .admin-tab { border: 0; border-bottom: 2px solid transparent; padding: 12px 15px; background: transparent; color: #736d66; font-weight: 700; }
+    .admin-tab.active { border-bottom-color: var(--orange); color: var(--orange-dark); }
+    .admin-tab:hover { color: var(--orange-dark); box-shadow: inset 0 -2px 0 rgba(255,105,0,.22); }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 19px 0; }
+    .stat-card, .panel { border: 1px solid var(--line); border-radius: 15px; padding: 20px; background: white; }
+    .stat-card span { color: var(--muted); font-size: .84rem; }
+    .stat-card strong { display: block; margin-top: 9px; font-family: var(--font-display); font-size: 2rem; font-variant-numeric: tabular-nums; }
+    .stat-card small { display: block; margin-top: auto; padding-top: 10px; color: var(--muted); font-size: .76rem; line-height: 1.45; }
+    .stat-card strong.metric-positive { color: var(--green); }
+    .stat-card strong.metric-attention { color: var(--red); }
+    .stat-card strong.metric-rate { color: var(--orange-dark); }
+    .panel h2 { margin: 0 0 16px; font-size: 1.2rem; }
+    .table-wrap { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .data-table th, .data-table td { border-bottom: 1px solid #f0e9e0; padding: 12px 11px; text-align: left; vertical-align: top; }
+    .data-table th { color: #786e62; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+    .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 9px; background: #edf5f0; color: var(--green); font-size: .75rem; font-weight: 700; }
+    .badge.fail { background: #fff0ec; color: var(--red); }
+    .badge.neutral { background: #f3eee6; color: #756b60; }
+    .applicant-details { min-width: 430px; max-width: 620px; border: 1px solid #eee5da; border-radius: 10px; padding: 13px; background: #fdfbf8; }
+    .detail-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 11px; }
+    .detail-tabs button { border: 1px solid #e7ddd0; border-radius: 7px; padding: 6px 9px; background: white; color: #61584e; font-size: .75rem; }
+    .detail-tabs button.active { border-color: #e98a56; color: var(--orange-dark); }
+    .detail-item { margin: 9px 0; }
+    .detail-item strong { display: block; margin-bottom: 3px; color: #7f7469; font-size: .72rem; }
+    .detail-item span { font-size: .84rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .doc-link { display: inline-block; margin: 4px 8px 0 0; border: 1px solid #e7ddd0; border-radius: 7px; padding: 6px 8px; color: var(--orange-dark); font-size: .76rem; text-decoration: none; }
+    .question-list { display: grid; gap: 10px; }
+    .question-row { display: grid; grid-template-columns: 36px minmax(160px, 1fr) minmax(240px, 1.15fr); gap: 12px; align-items: start; border: 1px solid var(--line); border-radius: 13px; padding: 14px; background: white; }
+    .question-row.dragging { opacity: .45; }
+    .question-controls { display: grid; gap: 5px; }
+    .icon-button { min-width: 30px; min-height: 28px; border: 1px solid #e8dfd5; border-radius: 6px; background: #fff; color: #6f665d; }
+    .icon-button:hover, .detail-tabs button:hover { border-color: #e9a477; color: var(--orange-dark); box-shadow: 0 4px 12px rgba(207,79,0,.14); }
+    .drag-handle { color: #9d9185; text-align: center; cursor: grab; }
+    .question-label { font-weight: 700; line-height: 1.4; }
+    .question-meta { margin-top: 5px; color: var(--muted); font-size: .75rem; }
+    .question-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .question-edit input, .question-edit select { width: 100%; min-height: 37px; border: 1px solid #e8dfd5; border-radius: 7px; padding: 7px 8px; background: white; font-size: .8rem; }
+    .question-edit .wide { grid-column: 1 / -1; }
+    .admin-login-wrap { display: grid; min-height: calc(100vh - 79px); place-items: center; padding: 24px; }
+    .login-card { width: min(450px, 100%); border: 1px solid var(--line); border-radius: 18px; padding: 32px; background: white; box-shadow: var(--shadow); }
+    .login-card h1 { margin: 8px 0; font-size: 2rem; }
+    .login-card p { color: var(--muted); line-height: 1.6; }
+    .login-card .field { margin: 18px 0; }
+    .login-note { border-radius: 9px; padding: 11px; background: #f6f2eb; color: #786e62; font-size: .78rem; line-height: 1.55; }
+    .empty-state { padding: 34px 15px; color: var(--muted); text-align: center; }
+    .toast { position: fixed; z-index: 10; right: 22px; bottom: 22px; max-width: min(440px, calc(100% - 44px)); border-radius: 10px; padding: 13px 16px; background: #24352e; color: white; box-shadow: var(--shadow); font-size: .88rem; }
+    .toast.error { background: #8d3528; }
+    .hidden { display: none !important; }
+    .note-box { border: 1px solid #efc9b8; border-radius: 11px; padding: 13px 15px; background: #fff8f4; color: #84412e; font-size: .86rem; line-height: 1.55; }
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .hero { min-height: 630px; }
+      .hero-content { margin: 90px auto 0; }
+      .hero-shade { background: linear-gradient(90deg, rgba(13,25,42,.91), rgba(19,31,46,.59)), linear-gradient(0deg, rgba(13,22,32,.4), transparent 70%); }
+      .intro-row { grid-template-columns: 1fr; gap: 30px; }
+      .steps-head { align-items: start; flex-direction: column; gap: 14px; }
+      .step-cards { grid-template-columns: 1fr; }
+      .step-card { min-height: auto; }
+      .application-layout { grid-template-columns: 1fr; }
+      .step-nav { display: flex; gap: 6px; overflow-x: auto; padding: 10px; }
+      .step-nav-label, .privacy-note { display: none; }
+      .step-nav-item { min-width: 130px; margin: 0; }
+      .app-title { align-items: start; flex-direction: column; margin-top: 27px; }
+      .app-title p { margin: 0; }
+      .question-row { grid-template-columns: 32px 1fr; }
+      .question-edit { grid-column: 2; }
+      .builder-page-settings { grid-template-columns: 1fr; }
+      .builder-toolbar { align-items: flex-start; flex-direction: column; }
+      .builder-toolbar .button { align-self: flex-start; white-space: nowrap; }
+      .export-toolbar { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 520px) {
+      .site-header { padding: 16px 18px; }
+      .brand img { width: 39px; height: 39px; }
+      .brand-copy { font-size: .92rem; }
+      .brand-copy small { font-size: .53rem; }
+      .header-actions .button { min-height: 39px; padding: 0 11px; font-size: .75rem; }
+      .header-actions .button-guide { display: none; }
+      .hero h1 { font-size: clamp(3rem, 14vw, 4.5rem); }
+      .hero-caption { display: none; }
+      .intro-points { grid-template-columns: 1fr; gap: 20px; }
+      .cta-bar { align-items: flex-start; flex-direction: column; padding: 22px; }
+      .site-footer { align-items: flex-start; flex-direction: column; }
+      .field-grid, .institution-row { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .form-actions { align-items: stretch; flex-direction: column-reverse; }
+      .form-actions-right { justify-content: flex-end; }
+      .form-actions .button { min-height: 43px; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .admin-welcome { align-items: flex-start; flex-direction: column; }
+      .applicant-details { min-width: 290px; }
+      .login-card, .success-card { padding: 25px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="root"></main>
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "felda-internship-questionnaire-v1";
+      const PAGES_KEY = "felda-internship-pages-v1";
+      const AUTH_KEY = "felda-internship-admin-session";
+      const LANGUAGE_DRAFT_KEY = "felda-internship-language-draft-v1";
+      const LANGUAGE_STATE_KEY = "felda-internship-language-state-v1";
+      const ADMIN_EMAIL = "admin@felda.gov.my";
+      const ADMIN_PASSWORD = "felda2026";
+      const institutionOptions = {
+        ipta: ["Universiti Malaya", "Universiti Kebangsaan Malaysia", "Universiti Putra Malaysia", "Universiti Sains Malaysia", "Universiti Teknologi Malaysia", "Universiti Utara Malaysia", "Universiti Teknologi MARA", "Universiti Islam Antarabangsa Malaysia", "Universiti Malaysia Sabah", "Universiti Malaysia Sarawak", "Universiti Malaysia Pahang Al-Sultan Abdullah", "Universiti Malaysia Terengganu", "Universiti Sains Islam Malaysia", "Universiti Pendidikan Sultan Idris", "Universiti Pertahanan Nasional Malaysia", "Politeknik Malaysia", "Kolej Komuniti"],
+        ipts: ["Universiti Tunku Abdul Rahman", "Taylor's University", "Sunway University", "Universiti Teknologi PETRONAS", "Multimedia University", "Management and Science University", "UCSI University", "INTI International University", "HELP University", "Asia Pacific University", "SEGi University", "Universiti Kuala Lumpur", "Infrastructure University Kuala Lumpur", "Open University Malaysia", "Wawasan Open University"]
+      };
+      const baseQuestions = [
+        { id: "fullName", page: 0, label: "Full name as per MyKad", type: "text", required: true, placeholder: "e.g. Nur Aisyah binti Ahmad" },
+        { id: "icNumber", page: 0, label: "MyKad / IC number", type: "text", required: true, placeholder: "12-digit identification number" },
+        { id: "phone", page: 0, label: "Phone number", type: "tel", required: true, placeholder: "+60 12-345 6789" },
+        { id: "email", page: 0, label: "Email address", type: "email", required: true, placeholder: "name@example.com" },
+        { id: "resume", page: 0, label: "Resume / CV (PDF)", type: "file", required: true, accept: ".pdf,application/pdf", help: "PDF format only." },
+        { id: "photo", page: 0, label: "Corporate photograph", type: "file", required: true, accept: "image/*", help: "Please upload a clear half-body or full-body photograph." },
+        { id: "matrixNumber", page: 0, label: "Matriculation number / student ID", type: "text", required: true, placeholder: "Your university student ID" },
+        { id: "institutions", page: 0, label: "Institution name", type: "institutions", required: true, help: "Choose your institution under IPTA or IPTS. Select “-” for the category that does not apply." },
+        { id: "institutionAddress", page: 0, label: "Institution address", type: "textarea", required: true, placeholder: "Campus address" },
+        { id: "course", page: 0, label: "Course / field of study", type: "text", required: true, placeholder: "e.g. Bachelor of Computer Science" },
+        { id: "studyLevel", page: 0, label: "Level of study", type: "select", required: true, options: ["Foundation / Matriculation", "Diploma", "Bachelor's degree", "Master's degree", "Doctorate", "Other"] },
+        { id: "cgpa", page: 0, label: "Current CGPA", type: "number", required: true, min: 0, max: 4, step: 0.01, placeholder: "0.00 – 4.00", help: "Applicants must have a CGPA of at least 3.00." },
+        { id: "transcript", page: 0, label: "GPA for all semesters (compiled PDF)", type: "file", required: true, accept: ".pdf,application/pdf", help: "Combine your semester results into one PDF file." },
+        { id: "durationWeeks", page: 1, label: "Internship duration (weeks)", type: "number", required: true, min: 1, max: 52, step: 1, placeholder: "e.g. 12", help: "The minimum eligible duration is 12 weeks." },
+        { id: "startDate", page: 1, label: "Internship start date", type: "date", required: true, help: "Your start date must be at least 40 days after the application date." },
+        { id: "endDate", page: 1, label: "Internship end date", type: "date", required: true },
+        { id: "location", page: 1, label: "Preferred placement area", type: "checkbox", required: true, options: ["Headquarters (HQ)", "Regional Office (Wilayah)", "FELDA scheme (Rancangan)"], help: "Select one or more placement areas." },
+        { id: "preferredRole", page: 1, label: "Preferred role or function", type: "text", required: true, placeholder: "Enter a role title or area of interest", help: "The complete verified list of 346 roles is not available in this prototype yet." },
+        { id: "relatedToFelda", page: 1, label: "Do you have a connection to FELDA or the FELDA community?", type: "radio", required: true, options: ["Yes", "No"] },
+        { id: "feldaConnection", page: 1, label: "Please describe your connection to FELDA", type: "textarea", required: true, placeholder: "Describe how you are connected to FELDA", conditional: "relatedToFelda", help: "This field appears when you answer Yes." },
+        { id: "heardAbout", page: 2, label: "How did you hear about FELDA?", type: "radio", required: true, options: ["Social media", "Family and friends", "Programme or event", "FELDA website", "Others"] },
+        { id: "heardAboutOther", page: 2, label: "Please specify", type: "text", required: true, placeholder: "Tell us where you heard about FELDA", conditional: "heardAboutOther" },
+        { id: "whyFelda", page: 2, label: "Why did you choose FELDA as your internship place?", type: "textarea", required: true },
+        { id: "hopes", page: 2, label: "What do you hope to achieve during your internship at FELDA?", type: "textarea", required: true },
+        { id: "malayProficiency", page: 2, label: "How proficient are you in Bahasa Melayu?", type: "rating", required: true, options: ["1", "2", "3", "4", "5"], help: "1 = beginner, 5 = highly proficient." },
+        { id: "englishProficiency", page: 2, label: "How proficient are you in English?", type: "rating", required: true, options: ["1", "2", "3", "4", "5"], help: "1 = beginner, 5 = highly proficient." },
+        { id: "softwareSkills", page: 2, label: "Software skills", type: "textarea", required: true, placeholder: "e.g. Canva, Adobe Creative Cloud, Excel" },
+        { id: "aiSkills", page: 2, label: "AI skills", type: "textarea", required: true, placeholder: "e.g. prompt writing, AI-assisted coding, data tools" },
+        { id: "softSkills", page: 2, label: "Soft skills", type: "textarea", required: true },
+        { id: "programs", page: 2, label: "Participation and contribution in programmes", type: "textarea", required: true },
+        { id: "extracurricular", page: 2, label: "Extracurricular activities", type: "textarea", required: true }
+      ];
+      const savedPages = loadPages();
+      let pageNames = savedPages.names;
+      let pageDescriptions = savedPages.descriptions;
+      let appLanguage = "en";
+      let questions = loadQuestions();
+      const languageDraft = readLanguageDraft();
+      const languageState = readLanguageState();
+      let currentPage = languageDraft && Number.isInteger(languageDraft.currentPage) ? languageDraft.currentPage : 0;
+      let answers = languageDraft && languageDraft.answers ? languageDraft.answers : {};
+      let activeAdminTab = languageState && ["dashboard", "passed", "failed", "builder"].indexOf(languageState.activeAdminTab) >= 0 ? languageState.activeAdminTab : "dashboard";
+      let allApplications = [];
+      let adminPageDetails = 0;
+      let builderPage = 0;
+      let submittedRecord = null;
+      let languageSuccessRestoreStarted = false;
+
+      const root = document.getElementById("root");
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+      }
+
+      function applyLanguage() { document.documentElement.lang = "en"; }
+
+      function loadPages() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(PAGES_KEY));
+          if (saved && Array.isArray(saved.names) && Array.isArray(saved.descriptions) && saved.names.length) return saved;
+        } catch (error) {
+          console.warn("Could not load saved form pages.", error);
+        }
+        return {
+          names: ["Personal & study details", "Internship preferences", "Your motivation"],
+          descriptions: ["Personal information, institution and academic record.", "Preferred dates, placement area, role and FELDA connection.", "Tell us what you hope to learn and the strengths you bring."]
+        };
+      }
+
+      function loadQuestions() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (Array.isArray(saved) && saved.some(function (item) { return item.id === "fullName"; })) {
+              const existingIds = saved.map(function (item) { return item.id; });
+              const additions = baseQuestions.filter(function (item) { return existingIds.indexOf(item.id) < 0; });
+              const migratedIds = ["location", "relatedToFelda", "feldaConnection", "heardAbout"];
+              const migrated = saved.map(function (item) {
+                const defaults = baseQuestions.find(function (question) { return question.id === item.id; });
+                if (!defaults || migratedIds.indexOf(item.id) < 0) return item;
+                return Object.assign({}, item, {
+                  label: defaults.label,
+                  type: defaults.type,
+                  options: defaults.options,
+                  help: defaults.help,
+                  conditional: defaults.conditional,
+                  placeholder: defaults.placeholder
+                });
+              });
+              return migrated.concat(additions);
+          }
+        } catch (error) {
+          console.warn("Could not load saved form settings.", error);
+        }
+        return JSON.parse(JSON.stringify(baseQuestions));
+      }
+
+      function saveQuestions() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+        localStorage.setItem(PAGES_KEY, JSON.stringify({ names: pageNames, descriptions: pageDescriptions }));
+      }
+
+      function openDatabase() {
+        return new Promise(function (resolve, reject) {
+          if (!("indexedDB" in window)) {
+            reject(new Error("This browser does not support local application storage."));
+            return;
+          }
+          const request = indexedDB.open("felda-internship-applications", 1);
+          request.onupgradeneeded = function () {
+            const database = request.result;
+            if (!database.objectStoreNames.contains("applications")) database.createObjectStore("applications", { keyPath: "id" });
+          };
+          request.onsuccess = function () { resolve(request.result); };
+          request.onerror = function () { reject(request.error || new Error("Unable to open application storage.")); };
+        });
+      }
+
+      async function saveApplication(record) {
+        const database = await openDatabase();
+        return new Promise(function (resolve, reject) {
+          const transaction = database.transaction("applications", "readwrite");
+          transaction.objectStore("applications").put(record);
+          transaction.oncomplete = function () { database.close(); resolve(); };
+          transaction.onerror = function () { database.close(); reject(transaction.error || new Error("Unable to save application.")); };
+          transaction.onabort = function () { database.close(); reject(transaction.error || new Error("Application save was cancelled.")); };
+        });
+      }
+
+      async function getApplications() {
+        const database = await openDatabase();
+        return new Promise(function (resolve, reject) {
+          const request = database.transaction("applications", "readonly").objectStore("applications").getAll();
+          request.onsuccess = function () {
+            database.close();
+            resolve(request.result.sort(function (a, b) { return new Date(b.submittedAt) - new Date(a.submittedAt); }));
+          };
+          request.onerror = function () { database.close(); reject(request.error || new Error("Unable to read applications.")); };
+        });
+      }
+
+      function notify(message, error) {
+        const old = document.querySelector(".toast");
+        if (old) old.remove();
+        const toast = document.createElement("div");
+        toast.className = "toast" + (error ? " error" : "");
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        window.setTimeout(function () { toast.remove(); }, 4200);
+      }
+
+      function brand(className) {
+        return '<a class="brand ' + (className || "") + '" href="#home" aria-label="FELDA Internship Portal home"><img src="assets/felda-mark.png" alt="FELDA mark"><span class="brand-copy">FELDA<small>INTERNSHIP PORTAL</small></span></a>';
+      }
+
+      function languageButton() {
+        return '<a class="language-button" id="language-toggle" data-language-switch href="index-ms.html' + (location.hash || "#home") + '" aria-label="Switch language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span>Bahasa Melayu</span></a>';
+      }
+
+      function readLanguageDraft() {
+        try {
+          const draft = JSON.parse(sessionStorage.getItem(LANGUAGE_DRAFT_KEY) || "null");
+          sessionStorage.removeItem(LANGUAGE_DRAFT_KEY);
+          if (!draft || !draft.answers) return null;
+          if (draft.language === "ms") {
+            const reverseOptions = {
+              "Asasi / Matrikulasi": "Foundation / Matriculation",
+              "Diploma": "Diploma",
+              "Ijazah Sarjana Muda": "Bachelor's degree",
+              "Ijazah Sarjana": "Master's degree",
+              "Doktor Falsafah": "Doctorate",
+              "Lain-lain": "Others",
+              "Ibu Pejabat (HQ)": "Headquarters (HQ)",
+              "Pejabat Wilayah": "Regional Office (Wilayah)",
+              "Rancangan FELDA": "FELDA scheme (Rancangan)",
+              "Ya": "Yes",
+              "Tidak": "No",
+              "Media sosial": "Social media",
+              "Keluarga dan rakan-rakan": "Family and friends",
+              "Program atau acara": "Programme or event",
+              "Laman web FELDA": "FELDA website"
+            };
+            ["studyLevel", "location", "relatedToFelda", "heardAbout"].forEach(function (key) {
+              const value = draft.answers[key];
+              if (Array.isArray(value)) draft.answers[key] = value.map(function (item) { return reverseOptions[item] || item; });
+              else if (value) draft.answers[key] = reverseOptions[value] || value;
+            });
+          }
+          return draft;
+        } catch (error) {
+          console.warn("Could not restore the form while switching languages.", error);
+          return null;
+        }
+      }
+
+      function readLanguageState() {
+        try {
+          const state = JSON.parse(sessionStorage.getItem(LANGUAGE_STATE_KEY) || "null");
+          sessionStorage.removeItem(LANGUAGE_STATE_KEY);
+          return state;
+        } catch (error) {
+          console.warn("Could not restore the current view while switching languages.", error);
+          return null;
+        }
+      }
+
+      root.addEventListener("click", function (event) {
+        const link = event.target.closest("[data-language-switch]");
+        if (!link) return;
+        if (root.querySelector("#application-form")) {
+          const hasFiles = Object.keys(answers._files || {}).length > 0;
+          if (hasFiles && !window.confirm("Changing language reloads the form. You will need to attach your selected documents again. Continue?")) {
+            event.preventDefault();
+            return;
+          }
+          const draftAnswers = Object.assign({}, answers);
+          delete draftAnswers._files;
+          sessionStorage.setItem(LANGUAGE_DRAFT_KEY, JSON.stringify({ currentPage: currentPage, answers: draftAnswers, language: appLanguage }));
+        }
+        const successCard = root.querySelector(".success-card");
+        sessionStorage.setItem(LANGUAGE_STATE_KEY, JSON.stringify({
+          activeAdminTab: location.hash === "#admin" ? activeAdminTab : null,
+          successRecordId: successCard && submittedRecord ? submittedRecord.id : null
+        }));
+      });
+
+      function skylineSvg() {
+        return '<svg class="skyline" viewBox="0 0 1600 760" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustrated Kuala Lumpur skyline blending Menara FELDA with the Petronas Twin Towers"><defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17253b"/><stop offset=".48" stop-color="#616b70"/><stop offset="1" stop-color="#edab68"/></linearGradient><linearGradient id="glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#122235"/><stop offset=".48" stop-color="#536879"/><stop offset="1" stop-color="#18293d"/></linearGradient><linearGradient id="sunset" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fac57f" stop-opacity=".05"/><stop offset="1" stop-color="#f8a852" stop-opacity=".68"/></linearGradient><pattern id="windows" width="22" height="19" patternUnits="userSpaceOnUse"><path d="M3 4h12v9H3z" fill="#ffd59a" opacity=".27"/><path d="M18 0v19M0 16h22" stroke="#adbfcc" stroke-opacity=".16"/></pattern></defs><rect width="1600" height="760" fill="url(#sky)"/><circle cx="1330" cy="170" r="220" fill="url(#sunset)"/><path d="M0 515h1600v245H0z" fill="#1a2631"/><path d="M0 619q200-60 390 4t420-1 400-7 390 0v145H0z" fill="#111f2a"/><g fill="#283746" opacity=".8"><path d="M790 481h72v134h-72zM870 428h55v187h-55zM947 468h66v147h-66zM1054 395h71v220h-71zM1150 450h47v165h-47zM1364 443h53v172h-53zM1441 483h82v132h-82zM60 495h70v120H60zM155 450h48v165h-48zM221 478h65v137h-65z"/></g><g><path d="M194 694V390q0-126 163-157 165 31 165 157v304z" fill="url(#glass)" stroke="#97a8af" stroke-opacity=".38" stroke-width="5"/><path d="M194 694V390q0-126 163-157 165 31 165 157v304z" fill="url(#windows)"/><path d="M194 390q164 42 328 0M197 434q160 38 322 0M199 480q158 33 318 0M201 527q157 30 314 0M203 574q154 27 310 0M205 621q152 24 306 0" fill="none" stroke="#d4c6a9" stroke-opacity=".65" stroke-width="7"/><path d="M357 234v-48m-10 48h20" stroke="#b9c7cb" stroke-width="4"/><path d="M211 337q146-64 291 0" fill="none" stroke="#e1c59b" stroke-opacity=".65" stroke-width="5"/><path d="M185 695h349" stroke="#cfb38e" stroke-width="8"/></g><g fill="url(#glass)" stroke="#d5d9d4" stroke-opacity=".52" stroke-width="3"><path d="M1191 677l34-280 28-126 17 126 36 280z"/><path d="M1344 677l31-280 28-126 17 126 36 280z"/></g><g fill="url(#windows)" opacity=".75"><path d="M1191 677l34-280 28-126 17 126 36 280z"/><path d="M1344 677l31-280 28-126 17 126 36 280z"/></g><path d="M1210 481h327M1227 543h294M1243 603h273M1371 481h25M1388 543h25M1404 603h25" stroke="#f1d8ae" stroke-opacity=".7" stroke-width="7"/><path d="M1374 271v-85m-9 85h18" stroke="#d9dedb" stroke-width="4"/><path d="M1070 687h20V322h-20zM1061 322h38l-8-35h-22zM1072 284h16l-8-61z" fill="#283746" stroke="#d8c5a5" stroke-opacity=".4" stroke-width="2"/><path d="M0 695q120-40 240 0t250 0 250 0 250 0 250 0 250 0 250 0v65H0z" fill="#101c27"/><g fill="#253a34"><path d="M10 650q25-52 50 0v70H10zM72 663q29-68 58 0v57H72zM570 656q28-64 56 0v64h-56zM643 668q25-49 50 0v52h-50zM1517 655q25-69 50 0v65h-50z"/></g><g fill="#edb479" opacity=".5"><circle cx="286" cy="417" r="3"/><circle cx="392" cy="461" r="3"/><circle cx="255" cy="534" r="3"/><circle cx="1461" cy="520" r="4"/><circle cx="1285" cy="576" r="3"/><circle cx="997" cy="512" r="3"/><circle cx="1104" cy="454" r="3"/></g></svg>';
+      }
+
+      function renderHome() {
+        root.innerHTML = '<header class="site-header">' + brand("") + '<nav class="header-actions">' + languageButton() + '<a class="button button-ghost button-guide" href="#guide">Application guide</a><a class="button button-ghost" href="#admin">Administrator sign in</a></nav></header>' +
+          '<section class="hero" id="home">' + skylineSvg() + '<div class="hero-shade"></div><div class="hero-content"><span class="hero-pill"><i></i> Internship applications are open</span><div class="eyebrow" style="color:#ffad70">Your next chapter starts here</div><h1>Make your learning <span>matter.</span></h1><p class="hero-copy">Bring what you know. Discover what you can do. Start your internship journey with FELDA and help shape opportunities across Malaysia.</p><div class="hero-actions"><a class="button button-primary" href="#apply">Start your application <span aria-hidden="true">→</span></a><a class="button button-ghost" href="#guide">Explore the programme</a></div></div><div class="hero-caption">Kuala Lumpur · Malaysia</div></section>' +
+          '<section class="section intro-row"><div><div class="eyebrow">A practical first step</div><h2>Learn alongside people shaping Malaysia’s future.</h2></div><div class="intro-points"><article class="intro-point"><div class="eyebrow">01</div><strong>Bring your perspective</strong><p>A real workplace, meaningful projects, and space to put your studies into practice.</p></article><article class="intro-point"><div class="eyebrow">02</div><strong>Build with purpose</strong><p>Explore the work behind communities, enterprise, and opportunity across the country.</p></article></div></section>' +
+          '<section class="section steps-section" id="guide"><div class="steps-head"><div><div class="eyebrow">Before you begin</div><h2>A clear application, in three steps.</h2></div><p>Have your academic details and supporting documents ready. Your answers remain in this browser until you submit.</p></div><div class="step-cards">' +
+          pageNames.map(function (name, index) { return '<article class="step-card"><div class="step-number">0' + (index + 1) + '</div><div><strong>' + escapeHtml(name) + '</strong><p>' + escapeHtml(pageDescriptions[index]) + '</p></div></article>'; }).join("") +
+          '</div><div class="cta-bar"><div><strong>Ready to take the first step?</strong><span>Start your application below. No account needed.</span></div><a class="button button-primary" href="#apply">Begin application <span aria-hidden="true">→</span></a></div></section>' +
+          '<footer class="site-footer">' + brand("") + '<span>© FELDA Internship Portal · Applicant information is handled privately.</span><a href="#admin">Administrator access</a></footer>';
+        root.querySelector(".skyline").remove();
+        applyLanguage();
+      }
+
+      function fieldRequired(question) {
+        return question.required && !question.conditional ? ' required aria-required="true"' : "";
+      }
+
+      function renderOptions(question, inputType) {
+        const options = Array.isArray(question.options) ? question.options : [];
+        return '<div class="' + (inputType === "rating" ? "rating-options" : "choice-list") + '">' + options.map(function (option, index) {
+          const id = question.id + "-" + index;
+          const checked = Array.isArray(answers[question.id]) ? answers[question.id].indexOf(option) >= 0 : answers[question.id] === option;
+          return '<label class="choice" for="' + escapeHtml(id) + '"><input id="' + escapeHtml(id) + '" name="' + escapeHtml(question.id) + '" type="' + (inputType === "checkbox" ? "checkbox" : "radio") + '" value="' + escapeHtml(option) + '"' + (checked ? " checked" : "") + (inputType === "checkbox" ? "" : fieldRequired(question)) + '><span>' + escapeHtml(option) + '</span></label>';
+        }).join("") + '</div>';
+      }
+
+      function renderQuestion(question) {
+        const required = question.required ? '<span class="required-mark"> *</span>' : "";
+        let control = "";
+        const value = answers[question.id] == null ? "" : answers[question.id];
+        if (question.type === "institutions") {
+          const ipta = escapeHtml(answers.ipta || "");
+          const ipts = escapeHtml(answers.ipts || "");
+          const options = function (key) { return ['<option value="-"></option>'].concat(institutionOptions[key].map(function (item) { return '<option value="' + escapeHtml(item) + '"></option>'; })).join(""); };
+          control = '<div class="institution-row"><div><label class="field-label" for="ipta">IPTA (public institution)<span class="required-mark"> *</span></label><input class="form-control" id="ipta" name="ipta" list="ipta-list" placeholder="Search public institutions…" value="' + ipta + '" required><datalist id="ipta-list">' + options("ipta") + '</datalist></div><div><label class="field-label" for="ipts">IPTS (private institution)<span class="required-mark"> *</span></label><input class="form-control" id="ipts" name="ipts" list="ipts-list" placeholder="Search private institutions…" value="' + ipts + '" required><datalist id="ipts-list">' + options("ipts") + '</datalist></div></div>';
+        } else if (question.type === "radio" || question.type === "checkbox" || question.type === "rating") {
+          control = renderOptions(question, question.type);
+        } else if (question.type === "select") {
+          control = '<select class="form-select" id="' + escapeHtml(question.id) + '" name="' + escapeHtml(question.id) + '"' + (question.conditional && question.required ? ' data-conditionally-required="true"' : "") + fieldRequired(question) + '><option value="">Choose an option…</option>' + (question.options || []).map(function (option) { return '<option value="' + escapeHtml(option) + '"' + (value === option ? " selected" : "") + '>' + escapeHtml(option) + '</option>'; }).join("") + '</select>';
+        } else if (question.type === "textarea") {
+          control = '<textarea class="form-control" id="' + escapeHtml(question.id) + '" name="' + escapeHtml(question.id) + '" placeholder="' + escapeHtml(question.placeholder || "") + '"' + (question.conditional && question.required ? ' data-conditionally-required="true"' : "") + fieldRequired(question) + '>' + escapeHtml(value) + '</textarea>';
+        } else if (question.type === "file") {
+          const fileName = answers._files && answers._files[question.id] ? '<p class="help-text">Selected: ' + escapeHtml(answers._files[question.id].name) + '</p>' : "";
+          control = '<input class="form-control" id="' + escapeHtml(question.id) + '" name="' + escapeHtml(question.id) + '" type="file" accept="' + escapeHtml(question.accept || "") + '"' + (question.required && !(answers._files && answers._files[question.id]) ? ' required aria-required="true"' : "") + '>' + fileName;
+        } else {
+          const attrs = ['class="form-control"', 'id="' + escapeHtml(question.id) + '"', 'name="' + escapeHtml(question.id) + '"', 'type="' + escapeHtml(question.type || "text") + '"', 'value="' + escapeHtml(value) + '"'];
+          if (question.conditional && question.required) attrs.push('data-conditionally-required="true"');
+          if (question.placeholder) attrs.push('placeholder="' + escapeHtml(question.placeholder) + '"');
+          if (question.min != null) attrs.push('min="' + escapeHtml(question.min) + '"');
+          if (question.max != null) attrs.push('max="' + escapeHtml(question.max) + '"');
+          if (question.step != null) attrs.push('step="' + escapeHtml(question.step) + '"');
+          control = '<input ' + attrs.join(" ") + fieldRequired(question) + '>';
+        }
+        const label = question.type === "institutions" ? "" : '<label for="' + escapeHtml(question.id) + '">' + escapeHtml(question.label) + required + '</label>';
+        const help = question.help ? '<p class="help-text">' + escapeHtml(question.help) + '</p>' : "";
+        const conditional = question.conditional ? ' data-conditional="' + escapeHtml(question.conditional) + '"' : "";
+        const full = question.type === "textarea" || question.type === "institutions" || question.type === "checkbox" || question.type === "rating" || question.type === "radio" || question.type === "file";
+        return '<div class="field' + (full ? " full" : "") + '"' + conditional + '>' + label + control + help + '</div>';
+      }
+
+      function renderApplication() {
+        const questionsForPage = questions.filter(function (question) { return question.page === currentPage; });
+        root.innerHTML = '<div class="app-shell"><header class="app-top">' + brand("") + '<div class="header-actions">' + languageButton() + '<a href="#home" class="button button-light button-small">Save & exit</a></div></header><div class="app-title"><div><div class="eyebrow">Application form</div><h1>Tell us about yourself.</h1></div><p>Your answers stay in this browser until submitted.</p></div><div class="application-layout"><aside class="step-nav"><p class="step-nav-label">Your application</p>' +
+          pageNames.map(function (name, index) { return '<button type="button" class="step-nav-item ' + (index === currentPage ? "active" : "") + (index < currentPage ? " done" : "") + '" data-goto="' + index + '"><span class="step-nav-num">' + (index < currentPage ? "✓" : "0" + (index + 1)) + '</span><span class="step-nav-name">' + escapeHtml(name) + '</span></button>'; }).join("") +
+          '<div class="privacy-note"><b>▣ Your documents stay private</b>Your application and documents are stored in this browser on this device.</div></aside><form class="form-card" id="application-form" novalidate><div class="form-step-heading"><div><div class="eyebrow">Step ' + String(currentPage + 1).padStart(2, "0") + ' / ' + String(pageNames.length).padStart(2, "0") + '</div><h2>' + escapeHtml(pageNames[currentPage]) + '</h2></div><span class="progress-label">' + Math.round((currentPage + 1) / pageNames.length * 100) + '% complete</span></div><div class="progress-track"><span style="width:' + ((currentPage + 1) / pageNames.length * 100) + '%"></span></div><div class="field-grid">' + questionsForPage.map(renderQuestion).join("") + '</div><div class="form-message" id="form-message" role="alert"></div><div class="form-actions"><button type="button" class="button button-light ' + (currentPage === 0 ? "hidden" : "") + '" id="previous-button">← &nbsp;Previous</button><div class="form-actions-right">' + (currentPage < pageNames.length - 1 ? '<button type="button" class="button button-primary" id="next-button">Continue &nbsp;→</button>' : '<button type="submit" class="button button-primary" id="submit-button">Submit application &nbsp;→</button>') + '</div></div></form></div><footer class="site-footer">' + brand("") + '<span>© FELDA Internship Portal · Applicant information is handled privately.</span><a href="#admin">Administrator access</a></footer></div>';
+        const form = document.getElementById("application-form");
+        form.addEventListener("input", updateAnswer);
+        form.addEventListener("change", updateAnswer);
+        form.addEventListener("submit", submitApplication);
+        document.querySelectorAll("[data-goto]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            const target = Number(button.getAttribute("data-goto"));
+            if (target < currentPage || (target === currentPage + 1 && validateCurrentPage())) {
+              currentPage = target;
+              renderApplication();
+            }
+          });
+        });
+        const nextButton = document.getElementById("next-button");
+        if (nextButton) nextButton.addEventListener("click", function () {
+          if (validateCurrentPage()) { currentPage += 1; renderApplication(); window.scrollTo(0, 0); }
+        });
+        const previousButton = document.getElementById("previous-button");
+        if (previousButton) previousButton.addEventListener("click", function () { currentPage -= 1; renderApplication(); window.scrollTo(0, 0); });
+        toggleFeldaConnection();
+        applyLanguage();
+      }
+
+      function updateAnswer(event) {
+        const target = event.target;
+        if (!target.name) return;
+        if (target.type === "file") {
+          const file = target.files && target.files[0];
+          answers._files = answers._files || {};
+          if (file) answers._files[target.name] = file;
+          return;
+        }
+        if (target.name === "ipta" || target.name === "ipts") {
+          answers[target.name] = target.value.trim();
+          return;
+        }
+        if (target.type === "checkbox") {
+          const group = Array.from(document.querySelectorAll('input[name="' + CSS.escape(target.name) + '"]:checked')).map(function (item) { return item.value; });
+          answers[target.name] = group;
+        } else if (target.type === "radio") {
+          if (target.checked) answers[target.name] = target.value;
+        } else {
+          answers[target.name] = target.value;
+        }
+        if (target.name === "relatedToFelda" || target.name === "heardAbout") toggleFeldaConnection();
+      }
+
+      function toggleFeldaConnection() {
+        document.querySelectorAll(".field[data-conditional]").forEach(function (wrapper) {
+          const condition = wrapper.dataset.conditional;
+          const visible = condition === "relatedToFelda" ? answers.relatedToFelda === "Yes" : (condition === "heardAboutOther" && answers.heardAbout === "Others");
+          wrapper.classList.toggle("hidden", !visible);
+          wrapper.querySelectorAll("input,textarea,select").forEach(function (input) {
+            input.required = visible && input.dataset.conditionallyRequired === "true";
+            if (!visible && input.type === "checkbox") input.checked = false;
+          });
+          if (!visible && condition === "relatedToFelda") {
+            answers.feldaConnection = "";
+            wrapper.querySelectorAll("input,textarea,select").forEach(function (input) { input.value = ""; });
+          }
+          if (!visible && condition === "heardAboutOther") answers.heardAboutOther = "";
+        });
+      }
+
+      function validateCurrentPage() {
+        const form = document.getElementById("application-form");
+        const message = document.getElementById("form-message");
+        const visibleFields = Array.from(form.querySelectorAll("input,textarea,select")).filter(function (field) { return !field.closest(".hidden"); });
+        const firstInvalid = visibleFields.find(function (field) { return !field.checkValidity(); });
+        if (firstInvalid) {
+          firstInvalid.reportValidity();
+          firstInvalid.focus();
+          return false;
+        }
+        if (currentPage === 0) {
+          const ipta = (answers.ipta || "").trim();
+          const ipts = (answers.ipts || "").trim();
+          const validPublic = ipta === "-" || institutionOptions.ipta.indexOf(ipta) >= 0;
+          const validPrivate = ipts === "-" || institutionOptions.ipts.indexOf(ipts) >= 0;
+          if (!validPublic || !validPrivate || (ipta === "-") === (ipts === "-")) {
+            message.textContent = "Choose one valid institution: select your IPTA or IPTS institution, and choose “-” for the other category.";
+            message.classList.add("visible");
+            document.getElementById(!validPublic || (ipta === "-" && ipts === "-") ? "ipta" : "ipts").focus();
+            return false;
+          }
+          const resume = answers._files && answers._files.resume;
+          const transcript = answers._files && answers._files.transcript;
+          if (resume && resume.type !== "application/pdf" && !resume.name.toLowerCase().endsWith(".pdf")) {
+            message.textContent = "Your resume must be a PDF file.";
+            message.classList.add("visible");
+            return false;
+          }
+          if (transcript && transcript.type !== "application/pdf" && !transcript.name.toLowerCase().endsWith(".pdf")) {
+            message.textContent = "Your semester results must be uploaded as a PDF file.";
+            message.classList.add("visible");
+            return false;
+          }
+        }
+        const pageQuestions = questions.filter(function (question) { return question.page === currentPage && question.type === "checkbox" && question.required && !(question.conditional === "relatedToFelda" && answers.relatedToFelda !== "Yes"); });
+        for (let index = 0; index < pageQuestions.length; index += 1) {
+          const question = pageQuestions[index];
+          if (!Array.isArray(answers[question.id]) || !answers[question.id].length) {
+            message.textContent = "Please select at least one option for “" + question.label + "”.";
+            message.classList.add("visible");
+            const firstChoice = document.querySelector('input[name="' + CSS.escape(question.id) + '"]');
+            if (firstChoice) firstChoice.focus();
+            return false;
+          }
+        }
+        if (message) message.classList.remove("visible");
+        return true;
+      }
+
+      function assess(answersValue, submittedAt) {
+        const reasons = [];
+        const cgpa = Number(answersValue.cgpa);
+        if (!Number.isFinite(cgpa) || cgpa < 3) reasons.push("CGPA is below 3.00");
+        const weeks = Number(answersValue.durationWeeks);
+        if (!Number.isFinite(weeks) || weeks < 12) reasons.push("Internship duration is less than 12 weeks");
+        const start = new Date((answersValue.startDate || "") + "T00:00:00");
+        const submittedDate = new Date(submittedAt);
+        const daysBeforeStart = Math.floor((start.getTime() - new Date(submittedDate.getFullYear(), submittedDate.getMonth(), submittedDate.getDate()).getTime()) / 86400000);
+        if (!Number.isFinite(start.getTime()) || daysBeforeStart < 40) reasons.push("Start date is less than 40 days after submission");
+        if (answersValue.startDate && answersValue.endDate && answersValue.endDate <= answersValue.startDate) reasons.push("Internship end date must be after the start date");
+        return { passed: reasons.length === 0, reasons: reasons };
+      }
+
+      async function submitApplication(event) {
+        event.preventDefault();
+        if (!validateCurrentPage()) return;
+        const start = new Date((answers.startDate || "") + "T00:00:00");
+        const end = new Date((answers.endDate || "") + "T00:00:00");
+        if (end <= start) {
+          const message = document.getElementById("form-message");
+          message.textContent = "Your internship end date must be after your start date.";
+          message.classList.add("visible");
+          document.getElementById("endDate").focus();
+          return;
+        }
+        const submittedAt = new Date().toISOString();
+        const assessment = assess(answers, submittedAt);
+        const fileEntries = {};
+        Object.keys(answers._files || {}).forEach(function (key) { fileEntries[key] = answers._files[key]; });
+        const record = {
+          id: "FELDA-" + Date.now().toString(36).toUpperCase(),
+          submittedAt: submittedAt,
+          answers: Object.assign({}, answers, { ipta: answers.ipta || "", ipts: answers.ipts || "" }),
+          files: fileEntries,
+          passed: assessment.passed,
+          reasons: assessment.reasons
+        };
+        const submitButton = document.getElementById("submit-button");
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting…";
+        try {
+          await saveApplication(record);
+          answers = {};
+          currentPage = 0;
+          submittedRecord = record;
+          renderSuccess(record);
+          window.scrollTo(0, 0);
+        } catch (error) {
+          console.error(error);
+          submitButton.disabled = false;
+          submitButton.textContent = "Submit application →";
+          const message = document.getElementById("form-message");
+          message.textContent = "We could not save your application in this browser. Check available storage and try again.";
+          message.classList.add("visible");
+        }
+      }
+
+      function renderSuccess(record) {
+        root.innerHTML = '<div class="app-shell"><header class="app-top">' + brand("") + '<div class="header-actions">' + languageButton() + '<a href="#home" class="button button-light button-small">Back to home</a></div></header><section class="success-card"><div class="success-icon">✓</div><div class="eyebrow">Application received</div><h1>Thank you, ' + escapeHtml(record.answers.fullName) + '.</h1><p>Your application reference is <strong>' + escapeHtml(record.id) + '</strong>. Save this reference for your records.</p>' +
+          (record.passed ? '<p class="badge">Meets the initial eligibility requirements</p>' : '<div class="note-box" style="text-align:left"><strong>This application does not meet the initial requirements:</strong><ul>' + record.reasons.map(function (reason) { return '<li>' + escapeHtml(reason) + '</li>'; }).join("") + '</ul></div>') +
+          '<p>This prototype stores applications and uploaded files in this browser only. It is not yet connected to FELDA’s secure application systems.</p><a class="button button-primary" href="#home">Return to home</a></section><footer class="site-footer">' + brand("") + '<span>© FELDA Internship Portal</span><a href="#admin">Administrator access</a></footer></div>';
+        applyLanguage();
+      }
+
+      function renderAdmin() {
+        root.innerHTML = '<div class="admin-shell"><header class="admin-header">' + brand("") + '<div class="header-actions">' + languageButton() + '<a class="button button-light button-small" href="#home">← &nbsp;Applicant portal</a></div></header><main id="admin-content"></main></div>';
+        if (sessionStorage.getItem(AUTH_KEY) === "true") {
+          renderAdminDashboard();
+        } else {
+          renderAdminLogin();
+        }
+      }
+
+      function renderAdminLogin() {
+        const content = document.getElementById("admin-content");
+        content.innerHTML = '<section class="admin-login-wrap"><form class="login-card" id="admin-login-form"><div class="eyebrow">Administrator access</div><h1>Welcome back.</h1><p>Sign in to review applications and manage the application form.</p><div class="field"><label for="admin-email">Email address</label><input id="admin-email" name="email" type="email" required autocomplete="username"></div><div class="field"><label for="admin-password">Password</label><input id="admin-password" name="password" type="password" required autocomplete="current-password"></div><button class="button button-primary" type="submit" style="width:100%">Sign in</button><p class="form-message" id="admin-message" role="alert"></p><div class="login-note"><strong>Prototype sign-in:</strong> admin@felda.gov.my / felda2026<br>For demonstration only. Replace with secure server-side authentication before launch.</div></form></section>';
+        applyLanguage();
+        document.getElementById("admin-login-form").addEventListener("submit", function (event) {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          if (data.get("email") === ADMIN_EMAIL && data.get("password") === ADMIN_PASSWORD) {
+            sessionStorage.setItem(AUTH_KEY, "true");
+            renderAdminDashboard();
+          } else {
+            const message = document.getElementById("admin-message");
+            message.textContent = "Email or password is incorrect.";
+            message.classList.add("visible");
+          }
+        });
+      }
+
+      async function renderAdminDashboard() {
+        const content = document.getElementById("admin-content");
+        content.innerHTML = '<div class="admin-main"><div class="admin-welcome"><div><div class="eyebrow">FELDA internship programme</div><h1>Administrator dashboard</h1><p>Review applications, monitor eligibility and manage your form.</p></div><button class="button button-light button-small" id="admin-logout">Sign out</button></div><nav class="admin-tabs" aria-label="Admin pages"><button class="admin-tab" data-tab="dashboard">Overview</button><button class="admin-tab" data-tab="passed">Eligible applicants</button><button class="admin-tab" data-tab="failed">Not eligible</button><button class="admin-tab" data-tab="builder">Form builder</button></nav><section id="admin-panel"></section></div>';
+        document.getElementById("admin-logout").addEventListener("click", function () {
+          sessionStorage.removeItem(AUTH_KEY);
+          renderAdminLogin();
+        });
+        document.querySelectorAll("[data-tab]").forEach(function (button) {
+          button.addEventListener("click", function () { activeAdminTab = button.dataset.tab; renderAdminDashboard(); });
+        });
+        document.querySelectorAll(".admin-tab").forEach(function (button) { button.classList.toggle("active", button.dataset.tab === activeAdminTab); });
+        const panel = document.getElementById("admin-panel");
+        if (activeAdminTab === "builder") {
+          panel.innerHTML = renderBuilder();
+          wireBuilder();
+          applyLanguage();
+          return;
+        }
+        panel.innerHTML = '<div class="empty-state">Loading applications…</div>';
+        try {
+          allApplications = await getApplications();
+          if (activeAdminTab === "dashboard") renderOverview(panel);
+          else renderApplicants(panel, activeAdminTab === "passed");
+        } catch (error) {
+          console.error(error);
+          panel.innerHTML = '<div class="note-box">Unable to load applicant records from this browser. ' + escapeHtml(error.message) + '</div>';
+        }
+        applyLanguage();
+      }
+
+      function renderOverview(panel) {
+        const passed = allApplications.filter(function (item) { return item.passed; });
+        const failed = allApplications.filter(function (item) { return !item.passed; });
+        const eligibilityRate = allApplications.length ? Math.round(passed.length / allApplications.length * 100) : null;
+        const eligibilityRateLabel = eligibilityRate == null ? "—" : eligibilityRate + "%";
+        const eligibilityRateHelp = allApplications.length ? "Initial screening only, not a hiring decision." : "No applications received yet.";
+        const institutions = {};
+        allApplications.forEach(function (item) {
+          const school = item.answers.ipta && item.answers.ipta !== "-" ? item.answers.ipta : (item.answers.ipts || "Not specified");
+          institutions[school] = (institutions[school] || 0) + 1;
+        });
+        const rows = Object.keys(institutions).sort(function (a, b) { return institutions[b] - institutions[a]; }).map(function (school) {
+          return '<tr><td>' + escapeHtml(school) + '</td><td>' + institutions[school] + '</td></tr>';
+        }).join("");
+        panel.innerHTML = '<section class="export-panel" aria-labelledby="workbook-title"><div class="export-panel-copy"><h2 id="workbook-title">Hiring workbook</h2><p>One XLSX with the dashboard, filterable hiring insights and all applicant records.</p><ul class="export-sheet-list"><li>Overview + charts</li><li>Hiring insights</li><li>Applications</li></ul></div><button type="button" class="button button-primary button-small" data-export-xlsx="all">Download all applications (XLSX)</button></section>' +
+          '<div class="stats-grid"><article class="stat-card"><span>Total applications</span><strong>' + allApplications.length + '</strong><small>All submitted applications</small></article><article class="stat-card"><span>Meet initial requirements</span><strong class="metric-positive">' + passed.length + '</strong><small>Passed every initial check</small></article><article class="stat-card"><span>Do not meet requirements</span><strong class="metric-attention">' + failed.length + '</strong><small>Retained for review</small></article><article class="stat-card"><span>Initial eligibility rate</span><strong class="metric-rate">' + eligibilityRateLabel + '</strong><small>' + eligibilityRateHelp + '</small></article></div><section class="panel"><h2>Applicants by institution</h2>' +
+          (rows ? '<div class="table-wrap"><table class="data-table"><thead><tr><th>Institution</th><th>Applicants</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No applications have been received yet.</div>') + '</section><p class="help-text" style="margin-top:14px">Applicant records and uploaded documents are stored in IndexedDB on this browser and device.</p>';
+        wireXlsxExport(panel, allApplications, "felda-applications");
+      }
+
+
+      function workbookValue(application, question) {
+        const answerSet = application.answers || {};
+        const fileSet = application.files || {};
+        if (question.type === "institutions") return "IPTA: " + (answerSet.ipta || "-") + "; IPTS: " + (answerSet.ipts || "-");
+        if (question.type === "file") {
+          const file = fileSet[question.id];
+          return file && file.name ? file.name : "";
+        }
+        const value = answerSet[question.id];
+        if (Array.isArray(value)) return value.join("; ");
+        if (value instanceof Blob) return value.name || "";
+        if (question.type === "number" && value !== "" && value != null) {
+          const numericValue = Number(value);
+          return Number.isFinite(numericValue) ? numericValue : "";
+        }
+        if (question.type === "date" && value) {
+          const dateValue = new Date(String(value) + "T00:00:00");
+          return Number.isNaN(dateValue.getTime()) ? value : dateValue;
+        }
+        return value == null ? "" : value;
+      }
+
+      function drawWorkbookChart(title, labels, values, type, scaleMax) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1000;
+        canvas.height = 540;
+        const context = canvas.getContext("2d");
+        const colors = ["#ff6900", "#27785b", "#17253b", "#d9a276", "#b44937", "#78899a", "#78a6a0"];
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.fillStyle = "#17253b";
+        context.font = "700 30px Segoe UI, Arial, sans-serif";
+        context.fillText(title, 44, 58);
+        const hasData = labels.length && values.some(function (value) { return value > 0; });
+        if (!hasData) {
+          context.fillStyle = "#778087";
+          context.font = "500 22px Segoe UI, Arial, sans-serif";
+          context.fillText("No data for this chart", 44, 132);
+          return canvas.toDataURL("image/png").split(",")[1];
+        }
+        if (type === "doughnut") {
+          const total = values.reduce(function (sum, value) { return sum + value; }, 0);
+          const centerX = 300;
+          const centerY = 305;
+          const radius = 150;
+          let startAngle = -Math.PI / 2;
+          values.forEach(function (value, index) {
+            if (!value) return;
+            const endAngle = startAngle + value / total * Math.PI * 2;
+            context.beginPath();
+            context.arc(centerX, centerY, radius, startAngle, endAngle);
+            context.strokeStyle = colors[index % colors.length];
+            context.lineWidth = 55;
+            context.stroke();
+            startAngle = endAngle;
+          });
+          context.fillStyle = "#17253b";
+          context.textAlign = "center";
+          context.font = "700 40px Segoe UI, Arial, sans-serif";
+          context.fillText(String(total), centerX, centerY + 12);
+          context.font = "500 18px Segoe UI, Arial, sans-serif";
+          context.fillStyle = "#778087";
+          context.fillText("applications", centerX, centerY + 42);
+          context.textAlign = "left";
+          labels.forEach(function (label, index) {
+            const y = 205 + index * Math.min(48, 260 / labels.length);
+            context.fillStyle = colors[index % colors.length];
+            context.fillRect(555, y - 15, 16, 16);
+            context.fillStyle = "#202b35";
+            context.font = "600 19px Segoe UI, Arial, sans-serif";
+            context.fillText(String(label).slice(0, 32), 585, y);
+            context.fillStyle = "#778087";
+            context.font = "500 17px Segoe UI, Arial, sans-serif";
+            context.fillText(String(values[index]) + " applicants  ·  " + Math.round(values[index] / total * 100) + "%", 585, y + 23);
+          });
+        } else {
+          const maxValue = scaleMax || Math.max(4, Math.ceil(Math.max(...values) / 4) * 4);
+          const graphLeft = 325;
+          const graphTop = 132;
+          const graphWidth = 600;
+          const graphHeight = 340;
+          const rowHeight = graphHeight / labels.length;
+          context.font = "16px Segoe UI, Arial, sans-serif";
+          context.textAlign = "center";
+          for (let tick = 0; tick <= 4; tick += 1) {
+            const x = graphLeft + graphWidth * tick / 4;
+            context.strokeStyle = "#e7edf1";
+            context.beginPath();
+            context.moveTo(x, graphTop);
+            context.lineTo(x, graphTop + graphHeight);
+            context.stroke();
+            context.fillStyle = "#778087";
+            const tickValue = maxValue * tick / 4;
+            context.fillText(Number.isInteger(tickValue) ? String(tickValue) : tickValue.toFixed(1), x, graphTop - 12);
+          }
+          values.forEach(function (value, index) {
+            const barHeight = Math.min(27, rowHeight * .58);
+            const y = graphTop + rowHeight * index + (rowHeight - barHeight) / 2;
+            const barWidth = graphWidth * value / maxValue;
+            context.fillStyle = colors[index % colors.length];
+            context.fillRect(graphLeft, y, Math.max(value ? 3 : 0, barWidth), barHeight);
+            context.fillStyle = "#17253b";
+            context.textAlign = "right";
+            context.font = "600 17px Segoe UI, Arial, sans-serif";
+            context.fillText(String(labels[index]).length > 32 ? String(labels[index]).slice(0, 29) + "…" : labels[index], graphLeft - 20, y + barHeight * .72);
+            context.textAlign = "left";
+            context.font = "700 17px Segoe UI, Arial, sans-serif";
+            context.fillText(Number.isInteger(value) ? String(value) : value.toFixed(1), graphLeft + barWidth + 9, y + barHeight * .72);
+          });
+        }
+        return canvas.toDataURL("image/png").split(",")[1];
+      }
+
+      function buildHiringInsights(applications) {
+        const monthCounts = {};
+        const roleCounts = {};
+        const levelCounts = {};
+        const locationCounts = { "HQ": 0, "Wilayah": 0, "FELDA scheme": 0 };
+        const cgpaCounts = { "Below 3.00": 0, "3.00–3.49": 0, "3.50–3.74": 0, "3.75–4.00": 0 };
+        const reasonCounts = {};
+        const languageScores = [
+          { id: "malayProficiency", label: "Bahasa Melayu", total: 0, responses: 0 },
+          { id: "englishProficiency", label: "English", total: 0, responses: 0 }
+        ];
+        const studyLevels = [
+          { label: "Foundation / Matriculation", values: ["Foundation / Matriculation", "Asasi / Matrikulasi"] },
+          { label: "Diploma", values: ["Diploma"] },
+          { label: "Bachelor's degree", values: ["Bachelor's degree", "Ijazah Sarjana Muda"] },
+          { label: "Master's degree", values: ["Master's degree", "Ijazah Sarjana"] },
+          { label: "Doctorate", values: ["Doctorate", "Doktor Falsafah"] },
+          { label: "Other", values: ["Other", "Others", "Lain-lain"] }
+        ];
+        applications.forEach(function (application) {
+          const answers = application.answers || {};
+          const submittedAt = application.submittedAt ? new Date(application.submittedAt) : null;
+          if (submittedAt && !Number.isNaN(submittedAt.getTime())) {
+            const monthKey = submittedAt.getFullYear() + "-" + String(submittedAt.getMonth() + 1).padStart(2, "0");
+            if (!monthCounts[monthKey]) monthCounts[monthKey] = { label: submittedAt.toLocaleDateString("en-US", { month: "short", year: "numeric" }), count: 0 };
+            monthCounts[monthKey].count += 1;
+          }
+          const rawRole = String(answers.preferredRole || "").trim().replace(/\s+/g, " ");
+          if (rawRole) {
+            const roleKey = rawRole.toLocaleLowerCase();
+            if (!roleCounts[roleKey]) roleCounts[roleKey] = { label: rawRole, count: 0 };
+            roleCounts[roleKey].count += 1;
+          }
+          const level = String(answers.studyLevel || "").trim();
+          const levelGroup = studyLevels.find(function (item) { return item.values.indexOf(level) >= 0; });
+          if (levelGroup) levelCounts[levelGroup.label] = (levelCounts[levelGroup.label] || 0) + 1;
+          else if (level) levelCounts[level] = (levelCounts[level] || 0) + 1;
+          const rawLocation = Array.isArray(answers.location) ? answers.location : [answers.location];
+          rawLocation.forEach(function (location) {
+            const value = String(location || "");
+            if (/headquarters|\bhq\b|ibu pejabat|menara/i.test(value)) locationCounts.HQ += 1;
+            else if (/regional|wilayah/i.test(value)) locationCounts.Wilayah += 1;
+            else if (/scheme|rancangan/i.test(value)) locationCounts["FELDA scheme"] += 1;
+          });
+          const cgpa = Number(answers.cgpa);
+          if (answers.cgpa != null && answers.cgpa !== "" && Number.isFinite(cgpa) && cgpa >= 0 && cgpa <= 4) {
+            if (cgpa < 3) cgpaCounts["Below 3.00"] += 1;
+            else if (cgpa < 3.5) cgpaCounts["3.00–3.49"] += 1;
+            else if (cgpa < 3.75) cgpaCounts["3.50–3.74"] += 1;
+            else cgpaCounts["3.75–4.00"] += 1;
+          }
+          const uniqueReasons = Array.isArray(application.reasons) ? Array.from(new Set(application.reasons)) : [];
+          uniqueReasons.forEach(function (reason) {
+            const label = String(reason || "").trim();
+            if (label) reasonCounts[label] = (reasonCounts[label] || 0) + 1;
+          });
+          languageScores.forEach(function (item) {
+            const score = Number(answers[item.id]);
+            if (answers[item.id] !== "" && answers[item.id] != null && Number.isFinite(score) && score >= 1 && score <= 5) {
+              item.total += score;
+              item.responses += 1;
+            }
+          });
+        });
+        const roleEntries = Object.keys(roleCounts).map(function (key) { return roleCounts[key]; }).sort(function (a, b) { return b.count - a.count || a.label.localeCompare(b.label); });
+        const reasonEntries = Object.keys(reasonCounts).map(function (label) { return { label: label, count: reasonCounts[label] }; }).sort(function (a, b) { return b.count - a.count || a.label.localeCompare(b.label); });
+        const monthEntries = Object.keys(monthCounts).sort().map(function (key) { return monthCounts[key]; });
+        const studyEntries = Object.keys(levelCounts).map(function (label) { return { label: label, count: levelCounts[label] }; }).sort(function (a, b) { return b.count - a.count || a.label.localeCompare(b.label); });
+        const recentMonths = monthEntries.slice(-12);
+        const languageAverages = languageScores.map(function (item) { return item.responses ? Number((item.total / item.responses).toFixed(1)) : null; });
+        return [
+          { title: "Applications received by month", labels: recentMonths.map(function (item) { return item.label; }), values: recentMonths.map(function (item) { return item.count; }), dataLabels: monthEntries.map(function (item) { return item.label; }), dataValues: monthEntries.map(function (item) { return item.count; }), type: "bar" },
+          { title: "Initial eligibility outcomes", labels: ["Eligible", "Not eligible"], values: [applications.filter(function (item) { return Boolean(item.passed); }).length, applications.filter(function (item) { return !item.passed; }).length], type: "doughnut" },
+          { title: "Candidate placement preferences", labels: Object.keys(locationCounts), values: Object.keys(locationCounts).map(function (key) { return locationCounts[key]; }), type: "bar" },
+          { title: "Candidates by level of study", labels: studyEntries.map(function (item) { return item.label; }), values: studyEntries.map(function (item) { return item.count; }), type: "bar" },
+          { title: "Most requested roles (top 7)", labels: roleEntries.slice(0, 7).map(function (item) { return item.label; }), values: roleEntries.slice(0, 7).map(function (item) { return item.count; }), dataLabels: roleEntries.map(function (item) { return item.label; }), dataValues: roleEntries.map(function (item) { return item.count; }), type: "bar" },
+          { title: "Candidate CGPA distribution", labels: Object.keys(cgpaCounts), values: Object.keys(cgpaCounts).map(function (key) { return cgpaCounts[key]; }), type: "bar" },
+          { title: "Recorded screening criteria not met", labels: reasonEntries.slice(0, 7).map(function (item) { return item.label; }), values: reasonEntries.slice(0, 7).map(function (item) { return item.count; }), dataLabels: reasonEntries.map(function (item) { return item.label; }), dataValues: reasonEntries.map(function (item) { return item.count; }), type: "bar" },
+          { title: "Average self-rated language proficiency (/5)", labels: languageScores.map(function (item) { return item.label; }), values: languageAverages, chartValues: languageAverages.map(function (value) { return value == null ? 0 : value; }), type: "bar", scaleMax: 5 }
+        ];
+      }
+
+      async function exportApplicationsXlsx(applications, filePrefix) {
+        const exportQuestions = questions.slice().sort(function (a, b) { return Number(a.page) - Number(b.page); });
+        const headers = ["Application reference", "Submitted at", "Eligibility", "Screening reasons"].concat(exportQuestions.map(function (question) { return question.label; }));
+        const insights = buildHiringInsights(applications);
+        const eligibleCount = applications.filter(function (application) { return Boolean(application.passed); }).length;
+        const ineligibleCount = applications.length - eligibleCount;
+        const eligibleRate = applications.length ? eligibleCount / applications.length : 0;
+        const workbook = new window.ExcelJS.Workbook();
+        workbook.creator = "FELDA Internship Portal";
+        workbook.subject = "FELDA internship application report";
+        workbook.title = "FELDA Internship Applications";
+        workbook.created = new Date();
+        workbook.modified = new Date();
+        workbook.company = "FELDA";
+
+        const overview = workbook.addWorksheet("Overview", { views: [{ showGridLines: false, zoomScale: 90 }] });
+        overview.columns = Array.from({ length: 12 }, function () { return { width: 13 }; });
+        overview.mergeCells("A1:L2");
+        overview.getCell("A1").value = "FELDA Internship Programme";
+        overview.getCell("A1").font = { name: "Segoe UI", size: 23, bold: true, color: { argb: "FFFFFFFF" } };
+        overview.getCell("A1").alignment = { vertical: "middle", horizontal: "left", indent: 1 };
+        overview.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17253B" } };
+        overview.getRow(1).height = 30;
+        overview.getRow(2).height = 22;
+        overview.mergeCells("A3:L3");
+        overview.getCell("A3").value = "APPLICATION REPORT  ·  Generated " + new Date().toLocaleDateString();
+        overview.getCell("A3").font = { name: "Segoe UI", size: 10, bold: true, color: { argb: "FFCF4F00" } };
+        overview.getCell("A3").alignment = { vertical: "middle" };
+        overview.getRow(3).height = 24;
+        const cards = [
+          { first: "A", last: "C", title: "Total applications", value: applications.length, color: "FFFF6900" },
+          { first: "D", last: "F", title: "Eligible", value: eligibleCount, color: "FF27785B" },
+          { first: "G", last: "I", title: "Not eligible", value: ineligibleCount, color: "FFB44937" },
+          { first: "J", last: "L", title: "Initial eligibility rate", value: eligibleRate, color: "FF17253B", numberFormat: "0.0%" }
+        ];
+        cards.forEach(function (card) {
+          overview.mergeCells(card.first + "5:" + card.last + "5");
+          overview.mergeCells(card.first + "6:" + card.last + "7");
+          const labelCell = overview.getCell(card.first + "5");
+          labelCell.value = card.title.toUpperCase();
+          labelCell.font = { name: "Segoe UI", size: 9, bold: true, color: { argb: "FF778087" } };
+          labelCell.alignment = { vertical: "middle", horizontal: "center" };
+          labelCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF5F1EB" } };
+          const valueCell = overview.getCell(card.first + "6");
+          valueCell.value = card.value;
+          if (card.numberFormat) valueCell.numFmt = card.numberFormat;
+          valueCell.font = { name: "Segoe UI", size: 25, bold: true, color: { argb: card.color } };
+          valueCell.alignment = { vertical: "middle", horizontal: "center" };
+          valueCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFBF8F2" } };
+        });
+        overview.getRow(5).height = 22;
+        overview.getRow(6).height = 26;
+        overview.getRow(7).height = 26;
+
+        const workbookGuide = [
+          { first: "A", last: "D", title: "OVERVIEW", description: "Key metrics and eight hiring charts." },
+          { first: "E", last: "H", title: "HIRING INSIGHTS", description: "Filterable, aggregated data behind the charts." },
+          { first: "I", last: "L", title: "APPLICATIONS", description: "Applicant records, answers and screening context." }
+        ];
+        overview.mergeCells("A9:L9");
+        overview.getCell("A9").value = "WORKBOOK CONTENTS";
+        overview.getCell("A9").font = { name: "Segoe UI", size: 9, bold: true, color: { argb: "FFFFFFFF" } };
+        overview.getCell("A9").alignment = { vertical: "middle", indent: 1 };
+        overview.getCell("A9").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17253B" } };
+        overview.getRow(9).height = 22;
+        workbookGuide.forEach(function (item) {
+          overview.mergeCells(item.first + "10:" + item.last + "10");
+          overview.mergeCells(item.first + "11:" + item.last + "12");
+          const titleCell = overview.getCell(item.first + "10");
+          titleCell.value = item.title;
+          titleCell.font = { name: "Segoe UI", size: 9, bold: true, color: { argb: "FFCF4F00" } };
+          titleCell.alignment = { vertical: "middle", indent: 1 };
+          titleCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF5F1EB" } };
+          const descriptionCell = overview.getCell(item.first + "11");
+          descriptionCell.value = item.description;
+          descriptionCell.font = { name: "Segoe UI", size: 9, color: { argb: "FF4D555C" } };
+          descriptionCell.alignment = { vertical: "top", wrapText: true, indent: 1 };
+          descriptionCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFBF8F2" } };
+        });
+        overview.getRow(10).height = 20;
+        overview.getRow(11).height = 22;
+        overview.getRow(12).height = 22;
+
+        insights.forEach(function (insight, index) {
+          const chart = workbook.addImage({
+            base64: drawWorkbookChart(insight.title, insight.labels, insight.chartValues || insight.values, insight.type, insight.scaleMax),
+            extension: "png"
+          });
+          overview.addImage(chart, {
+            tl: { col: index % 2 ? 6 : 0, row: 13 + Math.floor(index / 2) * 17 },
+            ext: { width: 500, height: 275 }
+          });
+        });
+        overview.getCell("A83").value = "Descriptive applicant data only. Initial screening is not a hiring decision.";
+        overview.getCell("A83").font = { name: "Segoe UI", size: 9, italic: true, color: { argb: "FF778087" } };
+        overview.mergeCells("A83:L83");
+        overview.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 2, paperSize: 9 };
+        overview.pageMargins = { left: 0.25, right: 0.25, top: 0.35, bottom: 0.35, header: 0.15, footer: 0.15 };
+
+        const insightsSheet = workbook.addWorksheet("Hiring insights", { views: [{ state: "frozen", ySplit: 4, showGridLines: false }] });
+        insightsSheet.columns = [{ width: 38 }, { width: 44 }, { width: 36 }];
+        insightsSheet.mergeCells("A1:C1");
+        insightsSheet.getCell("A1").value = "Hiring insights — chart data";
+        insightsSheet.getCell("A1").font = { name: "Segoe UI", size: 18, bold: true, color: { argb: "FFFFFFFF" } };
+        insightsSheet.getCell("A1").alignment = { vertical: "middle", indent: 1 };
+        insightsSheet.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17253B" } };
+        insightsSheet.getRow(1).height = 34;
+        insightsSheet.mergeCells("A2:C2");
+        insightsSheet.getCell("A2").value = "Counts use submitted applications; language scores are candidate self-ratings out of 5. Descriptive only, not vacancies or hiring decisions.";
+        insightsSheet.getCell("A2").font = { name: "Segoe UI", size: 10, color: { argb: "FF778087" } };
+        insightsSheet.getRow(2).height = 28;
+        insightsSheet.getRow(4).values = ["Metric", "Category", "Value (count or average /5)"];
+        insightsSheet.getRow(4).height = 26;
+        insightsSheet.getRow(4).eachCell(function (cell) {
+          cell.font = { name: "Segoe UI", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17253B" } };
+          cell.alignment = { vertical: "middle" };
+        });
+        insights.forEach(function (insight) {
+          const labels = insight.dataLabels || insight.labels;
+          const values = insight.dataValues || insight.values;
+          if (!labels.length) insightsSheet.addRow([insight.title, "No applicant data", 0]);
+          else labels.forEach(function (label, index) {
+            insightsSheet.addRow([insight.title, label, values[index]]);
+          });
+        });
+        insightsSheet.autoFilter = { from: { row: 4, column: 1 }, to: { row: insightsSheet.rowCount, column: 3 } };
+        insightsSheet.eachRow(function (row, rowNumber) {
+          if (rowNumber < 5) return;
+          row.eachCell(function (cell) {
+            cell.font = { name: "Segoe UI", size: 10, color: { argb: "FF202B35" } };
+            cell.alignment = { vertical: "top", wrapText: true };
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: rowNumber % 2 ? "FFFFFFFF" : "FFFBF8F2" } };
+            cell.border = { bottom: { style: "hair", color: { argb: "FFE7DDD0" } } };
+          });
+        });
+
+        const dataSheet = workbook.addWorksheet("Applications", { views: [{ state: "frozen", ySplit: 4, topLeftCell: "A5", activeCell: "A5", showGridLines: false }] });
+        dataSheet.mergeCells(1, 1, 1, headers.length);
+        dataSheet.getCell(1, 1).value = "FELDA Internship Applications";
+        dataSheet.getCell(1, 1).font = { name: "Segoe UI", size: 20, bold: true, color: { argb: "FFFFFFFF" } };
+        dataSheet.getCell(1, 1).alignment = { vertical: "middle", indent: 1 };
+        dataSheet.getCell(1, 1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17253B" } };
+        dataSheet.getRow(1).height = 36;
+        dataSheet.mergeCells(2, 1, 2, headers.length);
+        dataSheet.getCell(2, 1).value = "Applicant answers, screening results and uploaded filenames";
+        dataSheet.getCell(2, 1).font = { name: "Segoe UI", size: 10, color: { argb: "FF778087" } };
+        dataSheet.getRow(2).height = 22;
+        const headerRow = dataSheet.getRow(4);
+        headerRow.values = headers;
+        headerRow.height = 32;
+        headerRow.eachCell(function (cell) {
+          cell.font = { name: "Segoe UI", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17253B" } };
+          cell.alignment = { vertical: "middle", wrapText: true };
+          cell.border = { bottom: { style: "medium", color: { argb: "FFFF6900" } } };
+        });
+        applications.forEach(function (application) {
+          const submittedAt = application.submittedAt ? new Date(application.submittedAt) : null;
+          const row = dataSheet.addRow([
+            application.id || "",
+            submittedAt && !Number.isNaN(submittedAt.getTime()) ? submittedAt : "",
+            application.passed ? "Eligible" : "Not eligible",
+            Array.isArray(application.reasons) ? application.reasons.join("; ") : ""
+          ].concat(exportQuestions.map(function (question) { return workbookValue(application, question); })));
+          row.height = 30;
+          row.eachCell(function (cell, columnNumber) {
+            cell.font = { name: "Segoe UI", size: 10, color: { argb: "FF202B35" } };
+            cell.alignment = { vertical: "top", wrapText: true };
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: row.number % 2 ? "FFFFFFFF" : "FFFBF8F2" } };
+            cell.border = { bottom: { style: "hair", color: { argb: "FFE7DDD0" } } };
+            if (cell.value instanceof Date) cell.numFmt = columnNumber === 2 ? "dd mmm yyyy hh:mm" : "dd mmm yyyy";
+            const exportedQuestion = exportQuestions[columnNumber - 5];
+            if (exportedQuestion && exportedQuestion.type === "number" && typeof cell.value === "number") cell.numFmt = "0.00";
+          });
+          const eligibilityCell = row.getCell(3);
+          eligibilityCell.font = { name: "Segoe UI", size: 10, bold: true, color: { argb: application.passed ? "FF27785B" : "FFB44937" } };
+        });
+        const finalDataRow = Math.max(4, dataSheet.rowCount);
+        dataSheet.autoFilter = { from: { row: 4, column: 1 }, to: { row: finalDataRow, column: headers.length } };
+        dataSheet.columns = headers.map(function (header, index) {
+          let width = Math.min(42, Math.max(15, String(header).length + 3));
+          if (index === 0) width = 25;
+          if (index === 1) width = 21;
+          if (index === 2) width = 17;
+          if (/reason|answer|address|why|hope|skill/i.test(String(header))) width = 34;
+          return { width: width };
+        });
+        dataSheet.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 };
+
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filePrefix + "-" + new Date().toISOString().slice(0, 10) + ".xlsx";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+        notify(appLanguage === "ms" ? "Fail Excel telah dimuat turun." : "Excel workbook downloaded.");
+      }
+
+      function wireXlsxExport(container, applications, filePrefix) {
+        const button = container.querySelector("[data-export-xlsx]");
+        if (button) button.addEventListener("click", async function () {
+          const originalText = button.textContent;
+          button.disabled = true;
+          button.textContent = appLanguage === "ms" ? "Menyediakan fail Excel..." : "Preparing Excel workbook...";
+          try {
+            if (!window.ExcelJS) throw new Error("The Excel workbook library did not load. Check your internet connection and try again.");
+            await exportApplicationsXlsx(applications, filePrefix);
+          } catch (error) {
+            console.error("XLSX export failed:", error);
+            notify((appLanguage === "ms" ? "Eksport Excel gagal: " : "Excel export failed: ") + error.message, true);
+          } finally {
+            button.disabled = false;
+            button.textContent = originalText;
+          }
+        });
+      }
+
+      function applicationDetails(item, pageIndex) {
+        const pageQuestions = questions.filter(function (question) { return question.page === pageIndex; });
+        const values = pageQuestions.map(function (question) {
+          let value = item.answers[question.id];
+          if (question.type === "institutions") value = "IPTA: " + (item.answers.ipta || "-") + " · IPTS: " + (item.answers.ipts || "-");
+          if (Array.isArray(value)) value = value.join(", ");
+          if (value == null || value === "") value = "—";
+          let documents = "";
+          Object.keys(item.files || {}).forEach(function (key) {
+            if (key === question.id || (question.id === "institutions" && key === "institution")) {
+              const file = item.files[key];
+              if (file instanceof Blob) {
+                const url = URL.createObjectURL(file);
+                documents += '<a class="doc-link" href="' + url + '" download="' + escapeHtml(file.name || key) + '">' + escapeHtml(file.name || "Download file") + '</a>';
+              }
+            }
+          });
+          return '<div class="detail-item"><strong>' + escapeHtml(question.label) + '</strong><span>' + escapeHtml(value) + '</span>' + documents + '</div>';
+        }).join("");
+        return values || '<p class="help-text">No questions on this page.</p>';
+      }
+
+      function renderApplicants(panel, passedOnly) {
+        const applicants = allApplications.filter(function (item) { return item.passed === passedOnly; });
+        const headings = '<tr><th>Applicant</th><th>Institution</th><th>CGPA</th><th>Duration</th><th>Assessment</th><th>Submitted</th></tr>';
+        const rows = applicants.map(function (item) {
+          const institution = item.answers.ipta && item.answers.ipta !== "-" ? item.answers.ipta : (item.answers.ipts || "-");
+          const tabs = pageNames.map(function (name, index) { return '<button type="button" data-detail-tab="' + item.id + '" data-page="' + index + '" class="' + (index === adminPageDetails ? "active" : "") + '">' + (index + 1) + '. ' + escapeHtml(name) + '</button>'; }).join("");
+          const detailsId = "details-" + item.id;
+          const assessment = item.passed ? '<span class="badge">Eligible</span>' : '<span class="badge fail">' + item.reasons.length + ' requirement' + (item.reasons.length === 1 ? "" : "s") + ' not met</span>';
+          return '<tr><td><strong>' + escapeHtml(item.answers.fullName || "—") + '</strong><br><span class="help-text">' + escapeHtml(item.id) + '</span></td><td>' + escapeHtml(institution) + '</td><td>' + escapeHtml(item.answers.cgpa || "—") + '</td><td>' + escapeHtml(item.answers.durationWeeks || "—") + ' weeks</td><td>' + assessment + (!item.passed ? '<div class="help-text">' + escapeHtml(item.reasons.join("; ")) + '</div>' : "") + '</td><td>' + new Date(item.submittedAt).toLocaleDateString() + '</td></tr><tr><td colspan="6"><details><summary style="cursor:pointer;font-weight:700;color:#9e4b22">View application · ' + escapeHtml(item.id) + '</summary><div class="applicant-details" id="' + detailsId + '"><div class="detail-tabs">' + tabs + '</div><div class="detail-content">' + applicationDetails(item, adminPageDetails) + '</div></div></details></td></tr>';
+        }).join("");
+        panel.innerHTML = '<section class="panel"><h2>' + (passedOnly ? "Eligible applicants" : "Applicants who do not meet requirements") + '</h2><p class="help-text" style="margin:0 0 15px">' + (passedOnly ? "These applicants meet all initial screening requirements." : "These applications are retained for review, with the screening reasons shown.") + '</p>' +
+          (applicants.length ? '<div class="table-wrap"><table class="data-table"><thead>' + headings + '</thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">No applicants in this category yet.</div>') + '</section>';
+        panel.querySelectorAll("[data-detail-tab]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            const item = allApplications.find(function (application) { return application.id === button.dataset.detailTab; });
+            if (!item) return;
+            const parent = button.closest(".applicant-details");
+            parent.querySelectorAll("[data-detail-tab]").forEach(function (tab) { tab.classList.toggle("active", tab === button); });
+            parent.querySelector(".detail-content").innerHTML = applicationDetails(item, Number(button.dataset.page));
+          });
+        });
+      }
+
+      function renderBuilder() {
+        const types = ["text", "email", "tel", "number", "date", "textarea", "radio", "checkbox", "rating", "select", "file"];
+        const pageQuestions = questions.filter(function (question) { return Number(question.page) === builderPage; });
+        const pageTabs = pageNames.map(function (name, index) {
+            const count = questions.filter(function (question) { return Number(question.page) === index; }).length;
+            return '<button type="button" class="builder-page-tab ' + (index === builderPage ? "active" : "") + '" data-builder-page="' + index + '">' + (index + 1) + '. ' + escapeHtml(name) + ' <span>(' + count + ')</span></button>';
+        }).join("");
+        const questionRows = pageQuestions.map(function (question, index) {
+            const choices = ["radio", "checkbox", "rating", "select"].indexOf(question.type) >= 0;
+            return '<article class="question-row" data-question-id="' + escapeHtml(question.id) + '"><div class="question-controls"><button class="icon-button move-up" type="button" aria-label="Move question up" ' + (index === 0 ? "disabled" : "") + '>↑</button><button class="icon-button move-down" type="button" aria-label="Move question down" ' + (index === pageQuestions.length - 1 ? "disabled" : "") + '>↓</button><button class="icon-button delete-button delete-question" type="button" aria-label="Delete question">×</button></div><div><div class="question-label">' + escapeHtml(question.label) + '</div><div class="question-meta">' + (question.required ? "Required" : "Optional") + '</div></div><div class="question-edit"><input class="edit-label wide" aria-label="Question text" value="' + escapeHtml(question.label) + '"><select class="edit-page" aria-label="Question page">' + pageNames.map(function (name, page) { return '<option value="' + page + '"' + (Number(question.page) === page ? " selected" : "") + '>Page ' + (page + 1) + ' · ' + escapeHtml(name) + '</option>'; }).join("") + '</select><select class="edit-type" aria-label="Question type">' + types.map(function (type) { return '<option value="' + type + '"' + (question.type === type ? " selected" : "") + '>' + type + '</option>'; }).join("") + '</select>' + (choices ? '<input class="edit-options wide" aria-label="Options, comma-separated" value="' + escapeHtml((question.options || []).join(", ")) + '" placeholder="Options, separated by commas">' : "") + '<label class="help-text wide"><input class="edit-required" type="checkbox"' + (question.required ? " checked" : "") + '> Required</label></div></article>';
+        }).join("");
+        return '<section class="panel"><div class="builder-toolbar"><div><h2>Application form builder</h2><p class="help-text" style="margin-top:-8px">Work one page at a time. Edit each question, move it between pages, or remove it.</p></div><button type="button" class="button button-primary button-small" id="add-page">+ Add page</button></div><div class="builder-page-tabs" role="tablist">' + pageTabs + '</div><div class="builder-page-settings"><label>Page title<input class="form-control" id="edit-page-name" value="' + escapeHtml(pageNames[builderPage]) + '"></label><label>Page description<input class="form-control" id="edit-page-description" value="' + escapeHtml(pageDescriptions[builderPage] || "") + '"></label><button type="button" class="button button-light button-small delete-button" id="delete-page">Delete page</button></div><div class="note-box" style="margin:15px 0">Screening uses CGPA, internship duration and start date. Changing or deleting those questions affects eligibility screening.</div><div class="question-list" id="question-list">' +
+            (questionRows || '<div class="builder-empty">This page has no questions yet. Add one to get started.</div>') + '</div><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px"><button type="button" class="button button-light button-small" id="add-question">+ Add question to this page</button><button type="button" class="button button-primary" id="save-builder">Save form changes</button></div></section>';
+      }
+
+      function wireBuilder() {
+        const list = document.getElementById("question-list");
+        document.querySelectorAll("[data-builder-page]").forEach(function (button) {
+            button.addEventListener("click", function () {
+              readBuilderChanges();
+              builderPage = Number(button.dataset.builderPage);
+              renderAdminDashboard();
+            });
+        });
+        list.querySelectorAll(".question-row").forEach(function (row, index) {
+            row.querySelector(".move-up").addEventListener("click", function () { moveQuestion(index, -1); });
+            row.querySelector(".move-down").addEventListener("click", function () { moveQuestion(index, 1); });
+            row.querySelector(".delete-question").addEventListener("click", function () {
+              readBuilderChanges();
+              const question = questions.find(function (item) { return item.id === row.dataset.questionId; });
+              if (!question || !window.confirm('Delete the question "' + question.label + '"?')) return;
+              questions = questions.filter(function (item) { return item.id !== question.id; });
+              saveQuestions();
+              renderAdminDashboard();
+            });
+        });
+        list.querySelectorAll(".edit-type").forEach(function (select) {
+          select.addEventListener("change", function () {
+              readBuilderChanges();
+            const row = select.closest(".question-row");
+            const question = questions.find(function (item) { return item.id === row.dataset.questionId; });
+            question.type = select.value;
+              if (["radio", "checkbox", "rating", "select"].indexOf(question.type) >= 0 && (!question.options || !question.options.length)) question.options = ["Option 1", "Option 2"];
+            renderAdminDashboard();
+          });
+        });
+        document.getElementById("save-builder").addEventListener("click", function () {
+            readBuilderChanges();
+          saveQuestions();
+          renderAdminDashboard();
+          notify("Questionnaire changes saved in this browser.");
+        });
+        document.getElementById("add-page").addEventListener("click", function () {
+            readBuilderChanges();
+            pageNames.push("New page " + (pageNames.length + 1));
+            pageDescriptions.push("");
+            builderPage = pageNames.length - 1;
+            saveQuestions();
+            renderAdminDashboard();
+        });
+        document.getElementById("delete-page").addEventListener("click", function () {
+            if (pageNames.length === 1) {
+              notify("The form must have at least one page.", true);
+              return;
+            }
+            const pageQuestionCount = questions.filter(function (question) { return Number(question.page) === builderPage; }).length;
+            if (!window.confirm("Delete this page and its " + pageQuestionCount + " question(s)? This cannot be undone.")) return;
+            questions = questions.filter(function (question) { return Number(question.page) !== builderPage; }).map(function (question) {
+              if (Number(question.page) > builderPage) question.page = Number(question.page) - 1;
+              return question;
+            });
+            pageNames.splice(builderPage, 1);
+            pageDescriptions.splice(builderPage, 1);
+            if (currentPage > builderPage) currentPage -= 1;
+            else if (currentPage === builderPage) currentPage = Math.min(builderPage, pageNames.length - 1);
+            if (adminPageDetails > builderPage) adminPageDetails -= 1;
+            else if (adminPageDetails === builderPage) adminPageDetails = Math.min(builderPage, pageNames.length - 1);
+            builderPage = Math.max(0, builderPage - 1);
+            saveQuestions();
+            renderAdminDashboard();
+        });
+        document.getElementById("edit-page-name").addEventListener("input", function (event) {
+            pageNames[builderPage] = event.target.value;
+            const tab = document.querySelector('[data-builder-page="' + builderPage + '"]');
+            if (tab) tab.textContent = (builderPage + 1) + ". " + event.target.value;
+        });
+        document.getElementById("add-question").addEventListener("click", function () {
+            readBuilderChanges();
+          const id = "custom-" + Date.now().toString(36);
+            questions.push({ id: id, page: builderPage, label: "New question", type: "text", required: false });
+          renderAdminDashboard();
+          const input = document.querySelector('[data-question-id="' + id + '"] .edit-label');
+          if (input) { input.focus(); input.select(); }
+        });
+      }
+
+      function readBuilderChanges() {
+        const list = document.getElementById("question-list");
+        if (!list) return;
+        list.querySelectorAll(".question-row").forEach(function (row) {
+            const question = questions.find(function (item) { return item.id === row.dataset.questionId; });
+            if (!question) return;
+            question.label = row.querySelector(".edit-label").value.trim() || question.label;
+            question.page = Number(row.querySelector(".edit-page").value);
+            question.required = row.querySelector(".edit-required").checked;
+            const optionInput = row.querySelector(".edit-options");
+            if (optionInput) question.options = optionInput.value.split(",").map(function (option) { return option.trim(); }).filter(Boolean);
+        });
+        const pageName = document.getElementById("edit-page-name");
+        const pageDescription = document.getElementById("edit-page-description");
+        if (pageName) pageNames[builderPage] = pageName.value.trim() || "Untitled page";
+        if (pageDescription) pageDescriptions[builderPage] = pageDescription.value.trim();
+      }
+
+      function moveQuestion(index, direction) {
+        readBuilderChanges();
+        const pageQuestions = questions.filter(function (question) { return Number(question.page) === builderPage; });
+        const target = index + direction;
+        if (target < 0 || target >= pageQuestions.length) return;
+        const moved = pageQuestions.splice(index, 1)[0];
+        pageQuestions.splice(target, 0, moved);
+        let nextIndex = 0;
+        questions = questions.map(function (question) {
+            return Number(question.page) === builderPage ? pageQuestions[nextIndex++] : question;
+        });
+        renderAdminDashboard();
+      }
+
+      function route() {
+        const routeName = location.hash.replace(/^#/, "") || "home";
+        if (routeName === "apply") {
+          if (languageState && languageState.successRecordId) {
+            if (!languageSuccessRestoreStarted) {
+              languageSuccessRestoreStarted = true;
+              getApplications().then(function (applications) {
+                const record = applications.find(function (item) { return item.id === languageState.successRecordId; });
+                if (!record) throw new Error("The submitted application could not be found in this browser.");
+                submittedRecord = record;
+                renderSuccess(record);
+                window.scrollTo(0, 0);
+              }).catch(function (error) {
+                console.error("Could not restore the submitted application after switching languages.", error);
+                notify(appLanguage === "ms" ? "Tidak dapat memulihkan paparan permohonan yang dihantar." : "Could not restore the submitted application view.", true);
+                renderApplication();
+              });
+            }
+            return;
+          }
+          if (!root.querySelector("#application-form")) renderApplication();
+          window.scrollTo(0, 0);
+        } else if (routeName === "admin") {
+          renderAdmin();
+          window.scrollTo(0, 0);
+        } else if (routeName === "home") {
+          renderHome();
+          window.scrollTo(0, 0);
+        } else if (routeName === "guide") {
+          if (!root.querySelector("#guide")) renderHome();
+          const guide = document.getElementById("guide");
+          if (guide) guide.scrollIntoView({ behavior: "smooth" });
+        } else {
+          location.hash = "#home";
+        }
+      }
+
+      window.addEventListener("hashchange", route);
+      window.addEventListener("DOMContentLoaded", route);
+      route();
+    }());
+  </script>
+</body>
+</html>
